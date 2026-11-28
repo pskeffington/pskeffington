@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="528" height="244" viewBox="0 0 528 244" role="img" aria-labelledby="heading description">
+<title id="heading">Arch Notebook</title><desc id="description">Abstract evidence-linked network graph representing relationship and source analysis.</desc>
+<rect x="1" y="1" width="526" height="242" rx="15" fill="#132A3A" stroke="#385460" stroke-width="2"/>
+<path d="M26 26h38" stroke="#A6C5BF" stroke-width="3"/>
+<text x="29" y="49" fill="#9FB8B7" font-family="Arial,Helvetica,sans-serif" font-size="14" letter-spacing="2.6">SCIENTIFIC SOFTWARE / 03</text>
+<text x="27" y="98" fill="#F1F6F4" font-family="Georgia,'Times New Roman',serif" font-size="40">Arch Notebook</text>
+<text x="29" y="130" fill="#C7DAD6" font-family="Arial,Helvetica,sans-serif" font-size="21">Networks, sources &amp; provenance</text>
+<path d="M29 149H498" stroke="#385460" stroke-width="1"/>
+<g stroke="#A6C5BF" stroke-width="1.6" stroke-opacity=".66" fill="none"><path d="M61 191L144 168L208 199L286 174L365 207L455 179M144 168L174 223L286 174M208 199L365 207M286 174L410 159L455 179M365 207L410 159"/></g><g fill="#132A3A" stroke="#C7DAD6" stroke-width="2"><circle cx="61" cy="191" r="6"/><circle cx="144" cy="168" r="7"/><circle cx="208" cy="199" r="6"/><circle cx="174" cy="223" r="5"/><circle cx="286" cy="174" r="8"/><circle cx="365" cy="207" r="6"/><circle cx="410" cy="159" r="5"/><circle cx="455" cy="179" r="7"/></g><circle cx="286" cy="174" r="3" fill="#C7DAD6"/>
+</svg>
