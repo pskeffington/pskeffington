@@ -4,7 +4,7 @@
 
 <p><strong>Paul A. Skeffington, MS, MPH</strong></p>
 <p><em>Biomedical data science · Applied mathematics · Public-health research · Scientific software</em></p>
-<p>Research methods and computing systems developed to make complex evidence more reproducible, interpretable, and useful.</p>
+<p>Reproducible methods for biomedical research and scientific information systems.</p>
 <p><a href="https://www.skeffington.us/">Research portfolio</a> · <a href="https://github.com/pskeffington/pauls_notes">Methods library</a> · <a href="https://github.com/pskeffington?tab=repositories">Public repositories</a></p>
 <p><a href="#research-focus">Research</a> · <a href="#selected-research-and-software">Selected work</a> · <a href="#scholarship-and-research-outputs">Scholarship</a> · <a href="#research-practice">Methods</a> · <a href="#academic-record">Academic record</a></p>
 
@@ -14,50 +14,54 @@
 
 ## Research focus
 
-Research and systems engineering integrate quantitative methods, biomedical inquiry, and public-health infrastructure. Academic preparation spans mathematics, information technology, applied economics, and public health, with graduate study in health data science in progress.
+Research integrates mathematics, statistical inference, and software engineering to address questions in biomedical science and public health. Current graduate study in health data science at Dartmouth's Geisel School of Medicine builds upon formal training in mathematics, information technology, applied economics, and public health.
 
-The portfolio concentrates on **computational oncology and longitudinal data**, **biomedical statistics and reproducible methods**, and **scientific information systems**. Research questions, data provenance, validation procedures, and the maturity of each output take precedence over repository activity or promotional metrics.
+Principal areas of investigation include **computational oncology and longitudinal health data**, **biostatistics and reproducible research methods**, and **scientific information systems**.
 
 ## Selected research and software
 
 <p align="center">
-  <a href="https://github.com/pskeffington/CART-TRACE"><img src="assets/projects/cart-trace.svg" width="256" alt="CART-TRACE — longitudinal clinical data methods; open project repository" /></a>
-  <a href="https://github.com/pskeffington/pauls_notes"><img src="assets/projects/pauls-notes.svg" width="256" alt="Paul's Notes — computational oncology and biomedical statistics; open methods library" /></a>
-  <a href="https://github.com/pskeffington/arch_notebook"><img src="assets/projects/arch-notebook.svg" width="256" alt="Arch Notebook — network, source, and provenance analysis; open software repository" /></a>
+  <a href="https://github.com/pskeffington/CART-TRACE"><img src="assets/projects/cart-trace.svg" width="256" alt="CART-TRACE: longitudinal clinical data methods" /></a>
+  <a href="https://github.com/pskeffington/pauls_notes"><img src="assets/projects/pauls-notes.svg" width="256" alt="Paul's Notes: computational oncology and biomedical statistics" /></a>
+  <a href="https://github.com/pskeffington/arch_notebook"><img src="assets/projects/arch-notebook.svg" width="256" alt="Arch Notebook: network analysis and data provenance" /></a>
 </p>
 
-**[CART-TRACE](https://github.com/pskeffington/CART-TRACE)** — A synthetic-first research method for reconstructing hospital level-of-care trajectories in the 30 days following CAR T-cell infusion. The principal contribution is deterministic temporal representation with explicit source traceability, missingness, and validation. [Research thesis](https://github.com/pskeffington/CART-TRACE/blob/main/THESIS.md) · [Documented evidence and limitations](https://github.com/pskeffington/CART-TRACE#current-status). *Public scholarly package frozen on synthetic data; governed clinical-data validation is separate.*
+**[CART-TRACE](https://github.com/pskeffington/CART-TRACE)** — A research framework for reconstructing hospital level-of-care trajectories during the 30 days following CAR T-cell infusion. The method preserves temporal structure, source provenance, and uncertainty. [Research framework](https://github.com/pskeffington/CART-TRACE/blob/main/THESIS.md) · [Verification record](https://github.com/pskeffington/CART-TRACE#current-status).
 
-**[Paul's Notes](https://github.com/pskeffington/pauls_notes)** — A modular, public reference for biomedical statistics, computational oncology, genomics, scientific programming, and methodological interpretation. [Browse by research task](https://github.com/pskeffington/pauls_notes/blob/main/docs/NAVIGATION.md) · [Computational oncology manuscript](https://github.com/pskeffington/pauls_notes/blob/main/oncology/README.md). *Teaching and methods materials; the textbook manuscript is not peer reviewed.*
+*Frozen synthetic research package. Clinical-data validation requires governed access.*
 
-**[Arch Notebook](https://github.com/pskeffington/arch_notebook)** — A native Rust environment for relationship analysis, longitudinal SQLite snapshots, source reconciliation, and provenance-aware interchange. [Architecture, status, and limitations](https://github.com/pskeffington/arch_notebook) · [Build workflow](https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml) <a href="https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml"><img src="https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml/badge.svg?branch=main" alt="Arch Notebook main-branch build status" /></a>. *Implementation and platform build records are distinct from production or external-system acceptance.*
+**[Paul's Notes](https://github.com/pskeffington/pauls_notes)** — A public methods library for computational oncology, biostatistics, genomics, and scientific programming, with worked examples and source-linked references. [Browse by research task](https://github.com/pskeffington/pauls_notes/blob/main/docs/NAVIGATION.md) · [Computational oncology manuscript](https://github.com/pskeffington/pauls_notes/blob/main/oncology/README.md).
 
-### Additional investigations
+*Educational reference and developing textbook.*
 
-| Program | Research purpose and present boundary |
+**[Arch Notebook](https://github.com/pskeffington/arch_notebook)** — A native Rust workbench for relationship analysis, longitudinal SQLite snapshots, source reconciliation, and provenance-aware data interchange. [Technical documentation](https://github.com/pskeffington/arch_notebook) · [![Arch Notebook main-branch build status](https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml)
+
+*Platform build evidence documented. Production and external-system acceptance remain separate.*
+
+### Additional research and methods
+
+| Program | Scope and research status |
 | --- | --- |
-| **[ECG Denoising](https://github.com/pskeffington/ECG-denoising)** | Reproducible non-clinical signal-processing benchmarks using public PhysioNet data. Executable pathway documented; full comparative freeze and morphology review pending. |
-| **[Research Template](https://github.com/pskeffington/Research-Template)** | Reusable study scaffolding for statistics, figures, and baseline ML. [Synthetic demonstration and quick start](https://github.com/pskeffington/Research-Template/blob/main/docs/QUICKSTART.md); restricted-data access is governed separately. |
-| **[Alternative Water Systems](https://github.com/pskeffington/WASH)** | Public-health engineering research on modular water access, passive collection, treatment, and field-verification methods. Prototype designs; no independently verified potable-water performance is claimed. |
+| **[ECG Denoising](https://github.com/pskeffington/ECG-denoising)** | Nonclinical ECG signal-processing benchmarks using public PhysioNet data. The benchmark pathway is executable. Comparative results and morphology review remain pending. |
+| **[Research Template](https://github.com/pskeffington/Research-Template)** | Reusable study scaffolding for statistical analysis, figures, and baseline machine learning. [Synthetic demonstration and quick start](https://github.com/pskeffington/Research-Template/blob/main/docs/QUICKSTART.md). |
+| **[Alternative Water Systems](https://github.com/pskeffington/WASH)** | Public-health engineering research on modular water access, passive collection, treatment, and field verification. Experimental prototypes, non-potable by default. |
 
 ## Scholarship and research outputs
 
-| Work | Form and status |
+| Scholarly work | Publication or research status |
 | --- | --- |
-| **[Financial Preparedness, Birth-Control Education, and Family Formation in the NLSY79](https://doi.org/10.13140/RG.2.2.16396.88960)** (2026) | Public preprint in applied economics and longitudinal cohort analysis. DOI: [10.13140/RG.2.2.16396.88960](https://doi.org/10.13140/RG.2.2.16396.88960). Not represented as peer-reviewed. |
-| **[CART-TRACE: Reconstructing Hospital Care Trajectories Following CAR T-Cell Therapy](https://github.com/pskeffington/CART-TRACE/blob/main/THESIS.md)** | Research thesis and frozen synthetic methodological package; governed real-world validation is not established. |
-| **[Computational Oncology: A Clinician–Scientist's Guide](https://github.com/pskeffington/pauls_notes/blob/main/oncology/README.md)** | Independent open textbook in development. Six chapters drafted; no final release or independent peer review. |
-
-The publication form, research status, and verification record are distinct. A DOI or public source repository does not establish peer review or clinical validation.
+| **[Financial Preparedness, Birth-Control Education, and Family Formation in the NLSY79](https://doi.org/10.13140/RG.2.2.16396.88960)** | Preprint, May 2026. Applied economics and longitudinal cohort analysis. DOI: 10.13140/RG.2.2.16396.88960. |
+| **[CART-TRACE: Reconstructing Hospital Care Trajectories Following CAR T-Cell Therapy from Longitudinal Clinical Data](https://github.com/pskeffington/CART-TRACE/blob/main/THESIS.md)** | Capstone research framework (working title). Synthetic methodological package. |
+| **[Computational Oncology: A Clinician–Scientist's Guide](https://github.com/pskeffington/pauls_notes/blob/main/oncology/README.md)** | Independent open textbook manuscript in development, not yet independently peer reviewed. |
 
 ## Research practice
 
-**Research question → source and access review → documented representation → analysis and validation → interpretable outputs**
+**Research question → Study design → Data provenance → Analysis → Validation → Interpretation**
 
-- **Provenance:** preserve source identity, transformations, analytic units, and versioned definitions.
-- **Reproducibility:** document dependencies, executable procedures, expected results, and limitations.
-- **Statistical reasoning:** connect methods to study design, assumptions, estimands, and uncertainty.
-- **Engineering evidence:** distinguish source implementation, automated tests, host observation, hardware acceptance, and deployment.
+- **Provenance:** trace observations, analytic units, definitions, and data transformations to their sources.
+- **Reproducibility:** document dependencies, analytical procedures, validation, and limitations.
+- **Statistical reasoning:** align methods with study design, estimands, assumptions, and uncertainty.
+- **Engineering verification:** distinguish implementation, testing, runtime, hardware acceptance, and deployment.
 
 The [research workflow](https://github.com/pskeffington/pauls_notes/blob/main/docs/research-workflow.md), [study protocol template](https://github.com/pskeffington/pauls_notes/blob/main/templates/study-protocol.md), and [analysis record template](https://github.com/pskeffington/pauls_notes/blob/main/templates/analysis-record.md) provide practical starting points.
 
@@ -80,4 +84,4 @@ Additional open-source work: [Rust Radio](https://github.com/pskeffington/rust_r
 
 [**Research portfolio**](https://www.skeffington.us/) · [**Academic CV (PDF)**](https://github.com/pskeffington/CV-Public-Facing/releases/latest/download/Paul_A_Skeffington_Academic_CV_Public.pdf) · [**Research-status report (PDF)**](https://github.com/pskeffington/CV-Public-Facing/releases/latest/download/Paul_A_Skeffington_Research_Status_Public.pdf) · [**All public repositories**](https://github.com/pskeffington?tab=repositories)
 
-<sub>Source review: November 28, 2026. Project maturity is described from linked public documentation. No source build, synthetic demonstration, or public preprint is presented as independent clinical validation, production acceptance, or peer-reviewed publication.</sub>
+<sub>Research and engineering status follows the linked source records. Editorial review: November 28, 2026.</sub>
