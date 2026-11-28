@@ -2,15 +2,11 @@
 
 <img src="assets/scholarly-banner.svg" alt="Paul A. Skeffington — research engineering and biomedical data science" width="100%" />
 
-**Paul A. Skeffington, MS, MPH**
-
-*Biomedical data science · Applied mathematics · Public-health research · Scientific software*
-
-Research methods and computing systems developed to make complex evidence more reproducible, interpretable, and useful.
-
-[Research portfolio](https://www.skeffington.us/) · [Methods library](https://github.com/pskeffington/pauls_notes) · [Public repositories](https://github.com/pskeffington?tab=repositories)
-
-**[Research](#research-focus) · [Selected work](#selected-research-and-software) · [Scholarship](#scholarship-and-research-outputs) · [Methods](#research-practice) · [Academic record](#academic-record)**
+<p><strong>Paul A. Skeffington, MS, MPH</strong></p>
+<p><em>Biomedical data science · Applied mathematics · Public-health research · Scientific software</em></p>
+<p>Research methods and computing systems developed to make complex evidence more reproducible, interpretable, and useful.</p>
+<p><a href="https://www.skeffington.us/">Research portfolio</a> · <a href="https://github.com/pskeffington/pauls_notes">Methods library</a> · <a href="https://github.com/pskeffington?tab=repositories">Public repositories</a></p>
+<p><a href="#research-focus">Research</a> · <a href="#selected-research-and-software">Selected work</a> · <a href="#scholarship-and-research-outputs">Scholarship</a> · <a href="#research-practice">Methods</a> · <a href="#academic-record">Academic record</a></p>
 
 </div>
 
