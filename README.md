@@ -16,21 +16,34 @@
 
 ## Research profile
 
-My work brings mathematical reasoning, statistical analysis, and software engineering into contact with questions in biomedical research and public-health systems. I develop reproducible analytical methods and computing infrastructure for examining complex data, tracing evidence to its sources, and communicating findings with appropriate methodological limits.
+Research and engineering work integrates mathematics, statistical analysis, and software development to address questions in biomedical investigation and public-health systems. The portfolio emphasizes reproducible analytical methods, provenance-aware infrastructure, and scientific communication grounded in explicit methodological limits.
 
 Academic preparation spans mathematics, information technology, applied economics, and public health. Current graduate study in health data science extends this interdisciplinary foundation toward computational biomedical investigation.
 
 The central principle is **research that can be inspected, repeated, and challenged**: documented assumptions, traceable datasets, explicit analytical choices, and source-linked technical evidence.
 
-## Selected research and engineering work
+## Featured research and scientific software
 
-| Project | Research or engineering contribution | Public record |
+Publicly accessible projects are selected for their relevance to scientific inquiry, demonstrable methods, and technical documentation. Each description distinguishes a research framework or prototype from validated clinical or operational use.
+
+| Project | Scholarly and technical contribution | Evidence and maturity |
 | --- | --- | --- |
-| **[Paul's Notes](https://github.com/pskeffington/pauls_notes)** | Open methods reference for computational oncology, biomedical statistics, genomics, research programming, and reproducible analysis. The associated computational oncology manuscript remains in development. | [Research scope](https://github.com/pskeffington/pauls_notes/blob/main/docs/cancer-research-scope.md) · [Methods index](https://github.com/pskeffington/pauls_notes/blob/main/docs/NAVIGATION.md) |
-| **[Arch Notebook](https://github.com/pskeffington/arch_notebook)** | Native Rust workbench for entity–relationship investigation, temporal analysis, read-only SQL review, and provenance-aware interchange. | [Technical overview](https://github.com/pskeffington/arch_notebook) · [CI evidence](https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml) |
-| **[Rust Radio](https://github.com/pskeffington/rust_radio)** | Receive-only network audio software with bounded streaming behavior, native interface, and separable engine components. | [Implementation](https://github.com/pskeffington/rust_radio) · [Verification scope](https://github.com/pskeffington/rust_radio/blob/main/docs/PROGRESS.md) |
-| **[Nemesis](https://github.com/pskeffington/nemesis)** | Arch-based Linux systems research: reproducible image construction, platform requirements, distribution architecture, and staged hardware verification. | [Engineering status and limitations](https://github.com/pskeffington/nemesis) |
-| **[Public CV & Research Renderer](https://github.com/pskeffington/CV-Public-Facing)** | Evidence-controlled document pipeline for academic CVs, professional summaries, and public research records. | [Versioned releases](https://github.com/pskeffington/CV-Public-Facing/releases) |
+| **[CART-TRACE](https://github.com/pskeffington/CART-TRACE)** | Synthetic-first longitudinal methods for reconstructing post-infusion hospital level-of-care trajectories following CAR T-cell therapy, including deterministic intervals, source provenance, and utilization measures. | [Research thesis](https://github.com/pskeffington/CART-TRACE/blob/main/THESIS.md) · [Public research status](https://github.com/pskeffington/CART-TRACE#current-status). Frozen synthetic scholarly package; governed clinical application is not established. |
+| **[Paul's Notes](https://github.com/pskeffington/pauls_notes)** | Open reference for computational oncology, biomedical statistics, genomics, research programming, and reproducible analytical practice. | [Research scope](https://github.com/pskeffington/pauls_notes/blob/main/docs/cancer-research-scope.md) · [Methods index](https://github.com/pskeffington/pauls_notes/blob/main/docs/NAVIGATION.md). Computational oncology manuscript in development; not peer reviewed. |
+| **[Arch Notebook](https://github.com/pskeffington/arch_notebook)** | Native Rust workbench for entity–relationship analysis, longitudinal SQLite snapshots, source reconciliation, and evidence-linked data interchange. | [Implementation and limitations](https://github.com/pskeffington/arch_notebook) · [CI history](https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml). Platform build evidence is distinct from end-user or production acceptance. |
+| **[Research Template](https://github.com/pskeffington/Research-Template)** | Reusable study scaffolding for synthetic demonstrations, reproducible analysis, visualization, and baseline machine learning, with explicit controlled-data handling boundaries. | [Quick start](https://github.com/pskeffington/Research-Template/blob/main/docs/QUICKSTART.md) · [Access and security](https://github.com/pskeffington/Research-Template/blob/main/docs/DATA_ACCESS_AND_SECURITY.md). Demonstration data are synthetic. |
+| **[Alternative Water Systems](https://github.com/pskeffington/WASH)** | Public-health engineering research on modular water access, passive collection, treatment pathways, local repairability, and field verification for resource-constrained settings. | [Design and safety scope](https://github.com/pskeffington/WASH). Prototype research; no claim of independently verified potable-water performance. |
+| **[Public CV and Research Renderer](https://github.com/pskeffington/CV-Public-Facing)** | Evidence-controlled generation of academic CVs, professional summaries, and public research-status documents through reproducible release workflows. | [Source and public-data policy](https://github.com/pskeffington/CV-Public-Facing) · [Versioned releases](https://github.com/pskeffington/CV-Public-Facing/releases). Publication pipeline rather than an underlying research study. |
+
+### Additional open-source engineering
+
+The broader portfolio includes infrastructure and application engineering relevant to reproducible scientific computing.
+
+- **[Rust Radio](https://github.com/pskeffington/rust_radio)** — receive-only audio software, bounded streaming, and native interface integration; [implementation and verification scope](https://github.com/pskeffington/rust_radio/blob/main/docs/PROGRESS.md).
+- **[Nemesis](https://github.com/pskeffington/nemesis)** — Arch-based Linux image engineering, platform contracts, and hardware research; image assembly does not establish physical boot acceptance.
+- **[Rust Best Practices](https://github.com/pskeffington/rust_bp)** — source-linked engineering standards emphasizing human-readable maintenance, quality gates, and documented exceptions; cross-project adoption remains an independent check.
+
+[Browse all public repositories](https://github.com/pskeffington?tab=repositories)
 
 ## Areas of investigation
 
