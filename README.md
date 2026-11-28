@@ -30,7 +30,7 @@ The portfolio concentrates on **computational oncology and longitudinal data**, 
 
 **[Paul's Notes](https://github.com/pskeffington/pauls_notes)** — A modular, public reference for biomedical statistics, computational oncology, genomics, scientific programming, and methodological interpretation. [Browse by research task](https://github.com/pskeffington/pauls_notes/blob/main/docs/NAVIGATION.md) · [Computational oncology manuscript](https://github.com/pskeffington/pauls_notes/blob/main/oncology/README.md). *Teaching and methods materials; the textbook manuscript is not peer reviewed.*
 
-**[Arch Notebook](https://github.com/pskeffington/arch_notebook)** — A native Rust environment for relationship analysis, longitudinal SQLite snapshots, source reconciliation, and provenance-aware interchange. [Architecture, status, and limitations](https://github.com/pskeffington/arch_notebook) · [Build workflow](https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml). *Implementation and platform build records are distinct from production or external-system acceptance.*
+**[Arch Notebook](https://github.com/pskeffington/arch_notebook)** — A native Rust environment for relationship analysis, longitudinal SQLite snapshots, source reconciliation, and provenance-aware interchange. [Architecture, status, and limitations](https://github.com/pskeffington/arch_notebook) · [Build workflow](https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml) <a href="https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml"><img src="https://github.com/pskeffington/arch_notebook/actions/workflows/build.yml/badge.svg?branch=main" alt="Arch Notebook main-branch build status" /></a>. *Implementation and platform build records are distinct from production or external-system acceptance.*
 
 ### Additional investigations
 
@@ -78,6 +78,6 @@ Additional open-source work: [Rust Radio](https://github.com/pskeffington/rust_r
 
 ## Academic record
 
-[**Research portfolio**](https://www.skeffington.us/) · [**Public academic CV**](https://github.com/pskeffington/CV-Public-Facing/releases) · [**Research-status documents**](https://github.com/pskeffington/CV-Public-Facing/releases) · [**All public repositories**](https://github.com/pskeffington?tab=repositories)
+[**Research portfolio**](https://www.skeffington.us/) · [**Academic CV (PDF)**](https://github.com/pskeffington/CV-Public-Facing/releases/latest/download/Paul_A_Skeffington_Academic_CV_Public.pdf) · [**Research-status report (PDF)**](https://github.com/pskeffington/CV-Public-Facing/releases/latest/download/Paul_A_Skeffington_Research_Status_Public.pdf) · [**All public repositories**](https://github.com/pskeffington?tab=repositories)
 
 <sub>Source review: November 28, 2026. Project maturity is described from linked public documentation. No source build, synthetic demonstration, or public preprint is presented as independent clinical validation, production acceptance, or peer-reviewed publication.</sub>
