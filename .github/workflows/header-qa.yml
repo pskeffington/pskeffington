@@ -1,7 +1,7 @@
 name: Animated header QA
 on:
   push:
-    branches: [design/animated-clustering]
+    branches: [main, design/animated-clustering, design/animated-project-cards]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +14,7 @@ jobs:
       - name: Check deterministic generation
         run: |
           node scripts/generate-network-header.mjs
+          node scripts/generate-project-cards.mjs
           git diff --exit-code -- assets
       - name: Install browser test harness
         run: python -m pip install playwright==1.51.0
@@ -22,3 +23,4 @@ jobs:
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROMIUM_PATH"
           python scripts/check-network-browser.py
+          python scripts/check-project-cards.py
