@@ -167,12 +167,24 @@ function renderThemes(svg) {
     if(minimum<4.5)throw Error(name+" text contrast below 4.5");
     report[name]={minimum_text_contrast_to_gradient_endpoints:+minimum.toFixed(3),animation_tracks:tracks(doc).length,viewBox:"0 0 1200 296"};
   }
-  return {dark,light,report};
+  // Separate animation-free files for host-level reduced-motion selection.
+  function staticTheme(doc) {
+    const result=doc.replace(/<style>\.still[\s\S]*?<\/style>/,"")
+      .replace(/<g class="motion">[\s\S]*?<\/g>/,"")
+      .replace('<g class="still">','<g>')
+      .replace("a rotating volumetric synthetic graph contracting into connected communities and expanding again","a condensed volumetric synthetic graph");
+    if(/<(?:animate\w*|set)\b/.test(result)||result.includes('class="motion"')||!result.includes('<g>'))throw Error("Static theme failed");
+    return result;
+  }
+  const staticDark=staticTheme(dark),staticLight=staticTheme(light);
+  return {dark,light,staticDark,staticLight,report};
 }
 
 const base=readFileSync(new URL("../assets/scholarly-banner.svg",import.meta.url),"utf8");
 const {svg,metrics}=generate(base);
-const {dark,light,report}=renderThemes(svg);
+const {dark,light,staticDark,staticLight,report}=renderThemes(svg);
+writeFileSync(new URL("../assets/scholarly-banner-static.svg",import.meta.url),staticDark+"\n");
+writeFileSync(new URL("../assets/scholarly-banner-static-light.svg",import.meta.url),staticLight+"\n");
 writeFileSync(new URL("../assets/scholarly-banner-motion.svg",import.meta.url),dark+"\n");
 writeFileSync(new URL("../assets/scholarly-banner-motion-light.svg",import.meta.url),light+"\n");
 writeFileSync(new URL("../assets/network-theme-checks.json",import.meta.url),JSON.stringify(report,null,2)+"\n");
