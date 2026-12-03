@@ -60,3 +60,20 @@ function animateCard(name,base){
  return base.replace("</svg>",style+layer+"\n</svg>");
 }
 for(const name of ["cart-trace","applied-network-science","pauls-notes","arch-notebook"]){const root=new URL("../assets/projects/",import.meta.url);const base=readFileSync(new URL(name+".svg",root),"utf8");writeFileSync(new URL(name+"-motion.svg",root),animateCard(name,base));}
+
+function lightTheme(svg){
+ const palette={"#132A3A":"#F7FAFB","#385460":"#91A9B4","#A6C5BF":"#376D66","#9FB8B7":"#3E6064","#F1F6F4":"#142D3B","#C7DAD6":"#294958","#82D6D6":"#006E77","#E6BC78":"#8B5409","#254F59":"#CFDFE0","#356B6B":"#B5D0CF","#477E75":"#A1C5BB"};
+ return svg.replace(/#[0-9A-Fa-f]{6}/g,x=>palette[x]||x);
+}
+function workflow(motion){
+ const stages=[["Question","Define aim"],["Study design","Choose estimand"],["Provenance","Trace sources"],["Analysis","Fit methods"],["Validation","Check assumptions"],["Interpretation","Report uncertainty"]];
+ const x=i=>32+i*166;const cy=68;
+ const animate=(attribute,values)=>motion?`<animate attributeName="${attribute}" values="${values.join(";")}" dur="18s" repeatCount="indefinite" calcMode="linear"/>`:"";
+ const pulses=i=>Array.from({length:13},(_,k)=>{const j=k===12?0:k;return j===2*i?1:j===(2*i+1)%12?.65:.15});
+ const cards=stages.map(([title,sub],i)=>`<g><rect x="${x(i)}" y="40" width="146" height="68" rx="8" fill="#132A3A" stroke="#385460" stroke-width="1.5"/><rect x="${x(i)}" y="40" width="146" height="68" rx="8" fill="none" stroke="#82D6D6" stroke-width="2" opacity="${motion?.15:.65}">${animate("opacity",pulses(i))}</rect><circle cx="${x(i)+14}" cy="53" r="3" fill="#E6BC78" opacity="${motion?.15:.8}">${animate("opacity",pulses(i))}</circle><text x="${x(i)+73}" y="72" font-family="Arial,Helvetica,sans-serif" font-size="15" text-anchor="middle" fill="#F1F6F4">${title}</text><text x="${x(i)+73}" y="91" font-family="Arial,Helvetica,sans-serif" font-size="11.5" text-anchor="middle" fill="#9FB8B7">${sub}</text></g>`).join("");
+ const links=stages.slice(0,-1).map((_,i)=>`<path d="M${x(i)+146} ${cy}H${x(i+1)-3}m-5 -4l5 4 -5 4" fill="none" stroke="#9FB8B7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="146" viewBox="0 0 1040 146" role="img" aria-labelledby="title desc"><title id="title">Reproducible research workflow</title><desc id="desc">Research question, study design, data provenance, analysis, validation and interpretation. Findings can inform revised questions.</desc><rect x="1" y="1" width="1038" height="144" rx="13" fill="#132A3A" stroke="#385460" stroke-width="2"/><text x="32" y="23" fill="#9FB8B7" font-family="Arial,Helvetica,sans-serif" font-size="12" letter-spacing="2">REPRODUCIBLE RESEARCH / SIX STAGES</text>${links}${cards}<path d="M935 109V124H105V111m-4 5l4 -5 4 5" stroke="#9FB8B7" stroke-width="1.2" opacity=".8" fill="none" stroke-dasharray="4 5"/><rect x="420" y="115" width="200" height="19" rx="5" fill="#132A3A"/><text x="520" y="128" text-anchor="middle" font-size="11" font-family="Arial,Helvetica,sans-serif" fill="#9FB8B7">Refine question from evidence</text></svg>\n`;
+}
+const root=new URL("../assets/",import.meta.url);
+for(const name of ["applied-network-science","pauls-notes","arch-notebook"]){for(const suffix of ["","-motion"]){const base=readFileSync(new URL("projects/"+name+suffix+".svg",root),"utf8");writeFileSync(new URL("projects/"+name+suffix+"-light.svg",root),lightTheme(base));}}
+for(const motion of [false,true]){const base=workflow(motion),name="research-workflow"+(motion?"-motion":"");writeFileSync(new URL(name+".svg",root),base);writeFileSync(new URL(name+"-light.svg",root),lightTheme(base));}
