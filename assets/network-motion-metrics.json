@@ -1,4 +1,9 @@
 {
+  "projection": "perspective",
+  "projection_samples": 49,
+  "rotation_degrees": 360,
+  "projection_initial_radius": 194.024,
+  "projection_minimum_phase_radius": 81.288,
   "seed": 71,
   "repulsion_coefficient": 10,
   "nodes": 39,
@@ -24,6 +29,6 @@
   "mean_distance_to_community_center_initial": 157.11,
   "mean_distance_to_community_center_final": 45.893,
   "connected": true,
-  "animation_tracks": 86,
-  "cycle_seconds": 16
+  "animation_tracks": 125,
+  "cycle_seconds": 18
 }
