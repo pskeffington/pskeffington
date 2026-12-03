@@ -1,8 +1,9 @@
 {
   "layout_dimensions": 3,
+  "projection_contraction_fraction": 0.594403,
   "initial_distribution": "jittered Fibonacci sphere",
   "model_rms_radius_initial": 139.372,
-  "model_rms_radius_final": 120.06,
+  "model_rms_radius_final": 95.965,
   "depth_cues": {
     "node_opacity": true,
     "edge_opacity": true,
@@ -14,9 +15,9 @@
   "projection_samples": 49,
   "rotation_degrees": 360,
   "projection_initial_radius": 119.667,
-  "projection_minimum_phase_radius": 73.408,
+  "projection_minimum_phase_radius": 48.537,
   "seed": 71,
-  "repulsion_coefficient": 14,
+  "repulsion_coefficient": 6,
   "nodes": 39,
   "initial_edges": 110,
   "retained_edges": 38,
@@ -41,7 +42,7 @@
     200
   ],
   "mean_distance_to_community_center_initial": 154.682,
-  "mean_distance_to_community_center_final": 63.286,
+  "mean_distance_to_community_center_final": 39.207,
   "connected": true,
   "animation_tracks": 294,
   "cycle_seconds": 18
