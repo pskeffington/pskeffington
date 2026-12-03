@@ -4,15 +4,14 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 import hashlib
 import json
-import math
 import os
 import re
-import tempfile
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 NAMES = {"dark": "scholarly-banner-motion.svg", "light": "scholarly-banner-motion-light.svg"}
+STATIC = {"dark": "scholarly-banner-static.svg", "light": "scholarly-banner-static-light.svg"}
 NS = {"svg": "http://www.w3.org/2000/svg"}
 
 def check_source(path):
@@ -28,6 +27,10 @@ def check_source(path):
 def main():
     for name in NAMES.values():
         check_source(ASSETS / name)
+    for name in STATIC.values():
+        root = ET.parse(ASSETS / name).getroot()
+        assert not any(e.tag.rsplit("}", 1)[-1].startswith("animate") or e.tag.rsplit("}", 1)[-1] == "set" for e in root.iter())
+        assert (ASSETS / name).stat().st_size < 15_000
     readme = (ROOT / "README.md").read_text()
     picture = re.search(r"<picture>[\s\S]*?</picture>", readme).group(0)
     html = '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;padding:16px}picture,img{display:block;width:100%;max-width:1200px;height:auto}</style>' + picture
@@ -44,7 +47,7 @@ def main():
                         url = request.request.url
                         if url == "http://header.test/":
                             request.fulfill(content_type="text/html", body=html)
-                        elif url.rsplit("/",1)[-1] in NAMES.values():
+                        elif url.rsplit("/",1)[-1] in (*NAMES.values(), *STATIC.values()):
                             request.fulfill(content_type="image/svg+xml", body=(ASSETS / url.rsplit("/",1)[-1]).read_bytes())
                         else:
                             request.abort()
@@ -53,7 +56,8 @@ def main():
                     image = page.locator("picture img")
                     image.evaluate("(img) => img.decode()")
                     current = image.evaluate("(img) => img.currentSrc")
-                    assert current.endswith("/" + name), (theme, current)
+                    expected = STATIC[theme] if reduced == "reduce" else name
+                    assert current.endswith("/" + expected), (theme, reduced, current)
                     bounds = image.bounding_box()
                     assert bounds["width"] <= width - 32 + 1
                     assert abs(bounds["width"]/bounds["height"] - 1200/296) < .05
@@ -62,7 +66,8 @@ def main():
                     second = image.screenshot(animations="allow")
                     changed = hashlib.sha256(first).digest() != hashlib.sha256(second).digest()
                     assert changed == (reduced == "no-preference"), (theme,width,reduced,changed)
-                    results.append({"theme":theme,"width":width,"motion":reduced,"pixels_changed":changed,"asset":name})
+                    results.append({"theme":theme,"width":width,"motion":reduced,"pixels_changed":changed,"asset":expected})
+                    print(results[-1], flush=True)
                     ctx.close()
             # Deterministic inspection of the actual SVG SMIL timeline.
             page = browser.new_page(color_scheme=theme, reduced_motion="no-preference")
