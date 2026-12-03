@@ -1,0 +1,28 @@
+{
+  "seed": 71,
+  "nodes": 39,
+  "initial_edges": 110,
+  "retained_edges": 38,
+  "removed_edges": 72,
+  "community_sizes": [
+    13,
+    13,
+    13
+  ],
+  "weighted_modularity": 0.606076,
+  "merges": 36,
+  "layout_iterations": 200,
+  "layout_snapshots": [
+    0,
+    20,
+    45,
+    80,
+    130,
+    200
+  ],
+  "mean_distance_to_community_center_initial": 157.11,
+  "mean_distance_to_community_center_final": 189.658,
+  "connected": true,
+  "animation_tracks": 86,
+  "cycle_seconds": 16
+}
