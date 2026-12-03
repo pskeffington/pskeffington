@@ -1,0 +1,24 @@
+name: Animated header QA
+on:
+  push:
+    branches: [design/animated-clustering]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check deterministic generation
+        run: |
+          node scripts/generate-network-header.mjs
+          git diff --exit-code -- assets
+      - name: Install browser test harness
+        run: python -m pip install playwright==1.51.0
+      - name: Run Chromium image acceptance
+        run: |
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROMIUM_PATH"
+          python scripts/check-network-browser.py
