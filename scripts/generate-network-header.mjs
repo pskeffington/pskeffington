@@ -27,7 +27,7 @@ function generate(base) {
   for(let t=1;t<=200;t++){
     const f=p.map(()=>[0,0]);const progress=Math.min(1,t/110);
     for(let i=0;i<n;i++){const center=centers[labels[i]];for(let d=0;d<2;d++)f[i][d]+=(center[d]-p[i][d])*(.008+.025*progress);}
-    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=p[i][0]-p[j][0],dy=p[i][1]-p[j][1],r=Math.max(4,Math.hypot(dx,dy)),force=210/(r*r);f[i][0]+=force*dx;f[i][1]+=force*dy;f[j][0]-=force*dx;f[j][1]-=force*dy;}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=p[i][0]-p[j][0],dy=p[i][1]-p[j][1],r=Math.max(4,Math.hypot(dx,dy)),force=10/(r*r);f[i][0]+=force*dx;f[i][1]+=force*dy;f[j][0]-=force*dx;f[j][1]-=force*dy;}
     for(const e of kept){const dx=p[e.b][0]-p[e.a][0],dy=p[e.b][1]-p[e.a][1],r=Math.max(1,Math.hypot(dx,dy)),rest=labels[e.a]===labels[e.b]?37:125,force=.021*(r-rest)/r;f[e.a][0]+=force*dx;f[e.a][1]+=force*dy;f[e.b][0]-=force*dx;f[e.b][1]-=force*dy;}
     for(let i=0;i<n;i++)for(let d=0;d<2;d++){v[i][d]=clamp(.78*v[i][d]+f[i][d],-12,12);p[i][d]=clamp(p[i][d]+v[i][d],d===0?740:22,d===0?1174:274);}
     if(steps.includes(t))snap.push(p.map(a=>a.slice()));
@@ -47,7 +47,8 @@ function generate(base) {
   if(tracks.some(m=>m[2].split(";").length!==10||m[2].split(";")[0]!==m[2].split(";").at(-1)||m[3].split(";").length!==10))throw Error("Invalid tracks");
   if(!snap.every(a=>a.every(b=>b.every(Number.isFinite))))throw Error("Nonfinite coordinate");
   const spread=a=>a.reduce((s,p,i)=>s+Math.hypot(p[0]-centers[labels[i]][0],p[1]-centers[labels[i]][1]),0)/n;
-  const metrics={seed:71,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(final).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:16};
+  if(spread(final)>=spread(snap[0]))throw Error("Layout failed condensation gate");
+  const metrics={seed:71,repulsion_coefficient:10,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(final).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:16};
   return {svg,metrics};
 }
 const base=readFileSync(new URL("../assets/scholarly-banner.svg",import.meta.url),"utf8");
