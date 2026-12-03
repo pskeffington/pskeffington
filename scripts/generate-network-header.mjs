@@ -46,12 +46,20 @@ function generate(base) {
   // Perspective projection of the evolving volumetric graph.
   // Cosine contraction and a full rotation yield an exactly closed periodic loop.
   const fmt=x=> (Math.abs(x)<.005?0:x).toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"];
-  const count=49, cycle=18;
+  const count=73, cycle=18;
   const phases=Array.from({length:count},(_,k)=>k/(count-1));
   const compression=t=>(1-Math.cos(2*Math.PI*t))/2;
   const project=t=>{
     const c=compression(t),u=c*(snap.length-1),j=Math.min(snap.length-2,Math.floor(u)),a=u-j;
-    const blend=snap[j].map((p,i)=>p.map((x,d)=>x+(snap[j+1][i][d]-x)*a));
+    // Monotone cubic Hermite interpolation between computed solver snapshots.
+    // Shared projected samples keep edges and vertices attached.
+    const tangent=(l,r)=>l*r<=0?0:2*l*r/(l+r);
+    const blend=snap[j].map((p,i)=>p.map((x,d)=>{
+      const y=snap[j+1][i][d],delta=y-x;
+      const left=j===0?delta:x-snap[j-1][i][d],right=j+2===snap.length?delta:snap[j+2][i][d]-y;
+      const m0=tangent(left,delta),m1=tangent(delta,right),a2=a*a,a3=a2*a;
+      return (2*a3-3*a2+1)*x+(a3-2*a2+a)*m0+(-2*a3+3*a2)*y+(a3-a2)*m1;
+    }));
     const center=[0,1,2].map(d=>blend.reduce((s,p)=>s+p[d],0)/n);
     const yaw=2*Math.PI*t+.3,tilt=.24+.18*Math.sin(2*Math.PI*t),scale=.79*(1-.50*c);
     return blend.map((p,i)=>{
@@ -71,6 +79,25 @@ function generate(base) {
   // Depth cues share the same perspective samples as the geometry.
   const depthOpacity=s=>clamp(.76+(s-1)*1.35,.43,1);
   const edgeDepth=(frame,e)=>(frame[e.a][2]+frame[e.b][2])/2;
+  // Native SVG image mode does not support runtime z-buffer sorting.
+  // Approximate occlusion by attenuating projected primitives behind nearer nodes.
+  const radiusAt=(frame,i,t)=>Math.min(5.5,2.1+deg[i]/45)*frame[i][2]*(1-.23*compression(t));
+  function visibility(frame,x,y,z,r,t,excluded){
+    let transmission=1;
+    for(let k=0;k<n;k++){
+      if(excluded.includes(k)||frame[k][2]<=z)continue;
+      const front=frame[k],distance=Math.hypot(x-front[0],y-front[1]);
+      const cover=clamp((radiusAt(frame,k,t)+r-distance)/Math.max(1,2*r),0,1);
+      const strength=clamp((front[2]-z)*12,0,1);
+      transmission*=1-.72*cover*strength;
+    }
+    return clamp(transmission,.18,1);
+  }
+  const nodeVisibility=(frame,i,t)=>visibility(frame,frame[i][0],frame[i][1],frame[i][2],radiusAt(frame,i,t),t,[i]);
+  const edgeVisibility=(frame,e,t)=>{
+    const a=frame[e.a],b=frame[e.b];
+    return [.2,.4,.6,.8].reduce((sum,u)=>sum+visibility(frame,a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1]),a[2]+u*(b[2]-a[2]),1,t,[e.a,e.b]),0)/4;
+  };
   const sample=fn=>frames.map((frame,k)=>fmt(fn(frame,phases[k])));
   const periodic=fn=>sample((_,t)=>fn(t));
   // Subdued orbital reference and illumination, without raster images or filters.
@@ -81,17 +108,17 @@ function generate(base) {
   for(const e of kept){
     const color=labels[e.a]===labels[e.b]?colors[labels[e.a]%colors.length]:"#A8B9E0";
     const width=s=>clamp(1.05*s,.65,1.75);
-    const attr=`fill="none" stroke="${color}" stroke-linecap="round" stroke-width="${fmt(width(edgeDepth(final,e)))}" opacity="${fmt(depthOpacity(edgeDepth(final,e)))}" d="${path([e],final)}"`;
-    moving+=`<path ${attr}>${track("d",frames.map(a=>path([e],a)))}${track("stroke-width",sample(a=>width(edgeDepth(a,e))))}${track("opacity",sample(a=>depthOpacity(edgeDepth(a,e))))}</path>`;
+    const attr=`fill="none" stroke="${color}" stroke-linecap="round" stroke-width="${fmt(width(edgeDepth(final,e)))}" opacity="${fmt(depthOpacity(edgeDepth(final,e))*edgeVisibility(final,e,.5))}" d="${path([e],final)}"`;
+    moving+=`<path ${attr}>${track("d",frames.map(a=>path([e],a)))}${track("stroke-width",sample(a=>width(edgeDepth(a,e))))}${track("opacity",sample((a,t)=>depthOpacity(edgeDepth(a,e))*edgeVisibility(a,e,t)))}</path>`;
     still+=`<path ${attr}/>`;
   }
   for(let i=0;i<n;i++){
     const radius=Math.min(5.5,2.1+deg[i]/45),r=(a,t)=>radius*a[i][2]*(1-.23*compression(t));
     const color=colors[labels[i]%colors.length],cx=fmt(final[i][0]),cy=fmt(final[i][1]);
     const nodeTracks=track("cx",sample(a=>a[i][0]))+track("cy",sample(a=>a[i][1]));
-    const attr=`r="${fmt(r(final,.5))}" fill="${color}" opacity="${fmt(depthOpacity(final[i][2]))}"`;
-    if(deg[i]>=50) moving+=`<circle cx="${cx}" cy="${cy}" r="${fmt(2.1*r(final,.5))}" fill="${color}" opacity=".12">${nodeTracks}${track("r",sample((a,t)=>2.1*r(a,t)))}${track("opacity",sample(a=>.16*depthOpacity(a[i][2])))}</circle>`;
-    moving+=`<circle ${attr} cx="${cx}" cy="${cy}">${nodeTracks}${track("r",sample(r))}${track("opacity",sample(a=>depthOpacity(a[i][2])))}</circle>`;
+    const attr=`r="${fmt(r(final,.5))}" fill="${color}" opacity="${fmt(depthOpacity(final[i][2])*nodeVisibility(final,i,.5))}"`;
+    if(deg[i]>=50) moving+=`<circle cx="${cx}" cy="${cy}" r="${fmt(2.1*r(final,.5))}" fill="${color}" opacity=".12">${nodeTracks}${track("r",sample((a,t)=>2.1*r(a,t)))}${track("opacity",sample((a,t)=>.16*depthOpacity(a[i][2])*nodeVisibility(a,i,t)))}</circle>`;
+    moving+=`<circle ${attr} cx="${cx}" cy="${cy}">${nodeTracks}${track("r",sample(r))}${track("opacity",sample((a,t)=>depthOpacity(a[i][2])*nodeVisibility(a,i,t)))}</circle>`;
     still+=`<circle ${attr} cx="${cx}" cy="${cy}"/>`;
   }
   const block=`<style>.still{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}</style>\n<g class="still">${still}</g>\n<g class="motion">${moving}</g>`;
@@ -106,7 +133,10 @@ function generate(base) {
   if(extent(final)>.5*extent(frames[0]))throw Error("Projection failed 50% contraction gate");
   const radialRms=frame=>{const center=[0,1,2].map(d=>frame.reduce((s,p)=>s+p[d],0)/n);return Math.sqrt(frame.reduce((s,p)=>s+p.reduce((q,x,d)=>q+(x-center[d])**2,0),0)/n);};
   if(radialRms(snap.at(-1))>=radialRms(snap[0]))throw Error("Volumetric radius did not contract");
-  const metrics={layout_dimensions:3,projection_contraction_fraction:+(1-extent(final)/extent(frames[0])).toFixed(6),initial_distribution:"jittered Fibonacci sphere",model_rms_radius_initial:+radialRms(snap[0]).toFixed(3),model_rms_radius_final:+radialRms(snap.at(-1)).toFixed(3),depth_cues:{node_opacity:true,edge_opacity:true,edge_width:true,hub_illumination:true,orbital_reference:true},projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:repulsion,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
+  const nodeVis=frames.flatMap((frame,k)=>frame.map((_,i)=>nodeVisibility(frame,i,phases[k]))),edgeVis=frames.flatMap((frame,k)=>kept.map(e=>edgeVisibility(frame,e,phases[k])));
+  const maxStep=Math.max(...frames.slice(1).flatMap((frame,k)=>frame.map((p,i)=>Math.hypot(p[0]-frames[k][i][0],p[1]-frames[k][i][1]))));
+  if(![...nodeVis,...edgeVis].every(x=>Number.isFinite(x)&&x>=.18&&x<=1))throw Error("Invalid visibility");
+  const metrics={interpolation:"monotone cubic Hermite",occlusion:"projected overlap attenuation; no dynamic z-buffer",minimum_node_visibility:+Math.min(...nodeVis).toFixed(4),minimum_retained_edge_visibility:+Math.min(...edgeVis).toFixed(4),attenuated_node_samples:nodeVis.filter(x=>x<.999).length,attenuated_edge_samples:edgeVis.filter(x=>x<.999).length,maximum_projected_node_step:+maxStep.toFixed(3),layout_dimensions:3,projection_contraction_fraction:+(1-extent(final)/extent(frames[0])).toFixed(6),initial_distribution:"jittered Fibonacci sphere",model_rms_radius_initial:+radialRms(snap[0]).toFixed(3),model_rms_radius_final:+radialRms(snap.at(-1)).toFixed(3),depth_cues:{node_opacity:true,edge_opacity:true,edge_width:true,hub_illumination:true,orbital_reference:true},projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:repulsion,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
   return {svg,metrics};
 }
 
