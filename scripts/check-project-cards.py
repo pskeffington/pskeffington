@@ -8,7 +8,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ("cart-trace", "pauls-notes", "arch-notebook")
+NAMES = ("applied-network-science", "pauls-notes", "arch-notebook")
 readme = (ROOT / "README.md").read_text()
 pictures = re.findall(r"<picture>[\s\S]*?</picture>", readme)
 cards = [p for p in pictures if "assets/projects/" in p]

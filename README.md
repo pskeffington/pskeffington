@@ -27,14 +27,14 @@ Principal areas of investigation include **computational oncology and longitudin
 ## Selected research and software
 
 <p align="center">
-  <a href="https://github.com/pskeffington/CART-TRACE"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/cart-trace-motion.svg" /><img src="assets/projects/cart-trace.svg" width="256" alt="CART-TRACE: longitudinal clinical data methods" /></picture></a>
+  <a href="https://github.com/pskeffington/applied_network_science"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/applied-network-science-motion.svg" /><img src="assets/projects/applied-network-science.svg" width="256" alt="Applied Network Science: graph theory and aviation networks" /></picture></a>
   <a href="https://github.com/pskeffington/pauls_notes"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/pauls-notes-motion.svg" /><img src="assets/projects/pauls-notes.svg" width="256" alt="Paul's Notes: computational oncology and biomedical statistics" /></picture></a>
   <a href="https://github.com/pskeffington/arch_notebook"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/arch-notebook-motion.svg" /><img src="assets/projects/arch-notebook.svg" width="256" alt="Arch Notebook: network analysis and data provenance" /></picture></a>
 </p>
 
-**[CART-TRACE](https://github.com/pskeffington/CART-TRACE)** — A research framework for reconstructing hospital level-of-care trajectories during the 30 days following CAR T-cell infusion. The method preserves temporal structure, source provenance, and uncertainty. [Research framework](https://github.com/pskeffington/CART-TRACE/blob/main/THESIS.md) · [Verification record](https://github.com/pskeffington/CART-TRACE#current-status).
+**[Applied Network Science](https://github.com/pskeffington/applied_network_science)** — An open instructional book on graph theory, network statistics and optimization through aviation and aeronautical communications. Ten chapter drafts integrate mathematical definitions, worked problems and Python laboratories. [Read the book](https://github.com/pskeffington/applied_network_science/blob/main/book/outline.md) · [Laboratory verification](https://github.com/pskeffington/applied_network_science/blob/8877ba2b0440585f56768f5da8b092a07a71cef9/laboratories/flight_routes/BOOK-R06.md).
 
-*Frozen synthetic research package. Clinical-data validation requires governed access.*
+*Development edition. A 43-test regression was recorded on November 30, 2026. Independent mathematical review and full publication build remain open.*
 
 **[Paul's Notes](https://github.com/pskeffington/pauls_notes)** — A public methods library for computational oncology, biostatistics, genomics, and scientific programming, with worked examples and source-linked references. [Browse by research task](https://github.com/pskeffington/pauls_notes/blob/main/docs/NAVIGATION.md) · [Computational oncology manuscript](https://github.com/pskeffington/pauls_notes/blob/main/oncology/README.md).
 
@@ -90,4 +90,4 @@ Additional open-source work: [Rust Radio](https://github.com/pskeffington/rust_r
 
 [**Research portfolio**](https://www.skeffington.us/) · [**Academic CV (PDF)**](https://github.com/pskeffington/CV-Public-Facing/releases/latest/download/Paul_A_Skeffington_Academic_CV_Public.pdf) · [**Research-status report (PDF)**](https://github.com/pskeffington/CV-Public-Facing/releases/latest/download/Paul_A_Skeffington_Research_Status_Public.pdf) · [**All public repositories**](https://github.com/pskeffington?tab=repositories)
 
-<sub>Research and engineering status follows the linked source records. Editorial review: November 28, 2026.</sub>
+<sub>Research and engineering status follows the linked source records. Editorial review: December 3, 2026.</sub>
