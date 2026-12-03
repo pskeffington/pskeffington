@@ -20,34 +20,45 @@ function generate(base) {
   const parent=Array.from({length:n},(_,i)=>i);function root(i){while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;}
   const kept=[],removed=[];for(const e of [...E].sort((a,b)=>b.w-a.w||a.a-b.a||a.b-b.b)){let a=root(e.a),b=root(e.b);if(a===b)removed.push(e);else{parent[a]=b;kept.push(e);}}
   if(kept.length!==n-1||new Set(parent.map((_,i)=>root(i))).size!==1)throw Error("Disconnected fixture");
-  // Damped force-directed integration; capture actual iterates, not interpolated target geometry.
-  const centers=groups.map((_,k)=>{const a=-Math.PI/2+k*2*Math.PI/groups.length;return [958+125*Math.cos(a),146+70*Math.sin(a)];});
-  const p=Array.from({length:n},()=>[744+rand()*422,30+rand()*234]),v=p.map(()=>[0,0]),snap=[p.map(a=>a.slice())],steps=[0,20,45,80,130,200];
+  // Native 3D damped force-directed integration in centered model coordinates.
+  // Fibonacci sphere with deterministic radial jitter; no fixed depth layer.
+  const centers=groups.map((_,k)=>{const a=-Math.PI/2+k*2*Math.PI/groups.length;return [72*Math.cos(a),48*Math.sin(a),38*Math.sin(a+.75)];});
+  const p=Array.from({length:n},(_,i)=>{
+    const z=1-2*(i+.5)/n,angle=i*Math.PI*(3-Math.sqrt(5)),r=126+24*rand(),h=Math.sqrt(1-z*z);
+    return [r*h*Math.cos(angle),r*h*Math.sin(angle),r*z];
+  }),v=p.map(()=>[0,0,0]),snap=[p.map(a=>a.slice())],steps=[0,10,20,35,55,80,120,160,200];
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const repulsion=14;
   for(let t=1;t<=200;t++){
-    const f=p.map(()=>[0,0]);const progress=Math.min(1,t/110);
-    for(let i=0;i<n;i++){const center=centers[labels[i]];for(let d=0;d<2;d++)f[i][d]+=(center[d]-p[i][d])*(.008+.025*progress);}
-    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=p[i][0]-p[j][0],dy=p[i][1]-p[j][1],r=Math.max(4,Math.hypot(dx,dy)),force=10/(r*r);f[i][0]+=force*dx;f[i][1]+=force*dy;f[j][0]-=force*dx;f[j][1]-=force*dy;}
-    for(const e of kept){const dx=p[e.b][0]-p[e.a][0],dy=p[e.b][1]-p[e.a][1],r=Math.max(1,Math.hypot(dx,dy)),rest=labels[e.a]===labels[e.b]?37:125,force=.021*(r-rest)/r;f[e.a][0]+=force*dx;f[e.a][1]+=force*dy;f[e.b][0]-=force*dx;f[e.b][1]-=force*dy;}
-    for(let i=0;i<n;i++)for(let d=0;d<2;d++){v[i][d]=clamp(.78*v[i][d]+f[i][d],-12,12);p[i][d]=clamp(p[i][d]+v[i][d],d===0?740:22,d===0?1174:274);}
+    const f=p.map(()=>[0,0,0]),progress=Math.min(1,t/110);
+    for(let i=0;i<n;i++){const center=centers[labels[i]];for(let d=0;d<3;d++)f[i][d]+=(center[d]-p[i][d])*(.008+.025*progress);}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const delta=p[i].map((x,d)=>x-p[j][d]),r=Math.max(4,Math.hypot(...delta)),force=repulsion/(r*r);
+      for(let d=0;d<3;d++){f[i][d]+=force*delta[d];f[j][d]-=force*delta[d];}
+    }
+    for(const e of kept){
+      const delta=p[e.b].map((x,d)=>x-p[e.a][d]),r=Math.max(1,Math.hypot(...delta)),rest=labels[e.a]===labels[e.b]?31:90,force=.021*(r-rest)/r;
+      for(let d=0;d<3;d++){f[e.a][d]+=force*delta[d];f[e.b][d]-=force*delta[d];}
+    }
+    for(let i=0;i<n;i++)for(let d=0;d<3;d++){v[i][d]=clamp(.78*v[i][d]+f[i][d],-12,12);p[i][d]=clamp(p[i][d]+v[i][d],-165,165);}
     if(steps.includes(t))snap.push(p.map(a=>a.slice()));
   }
-  // 3D perspective projection of the computed 2D layout plus synthetic depth.
+  // Perspective projection of the evolving volumetric graph.
   // Cosine contraction and a full rotation yield an exactly closed periodic loop.
   const fmt=x=> (Math.abs(x)<.005?0:x).toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"];
-  const count=49, cycle=18, depths=Array.from({length:n},(_,i)=>65*Math.sin(i*2.3999632297));
+  const count=49, cycle=18;
   const phases=Array.from({length:count},(_,k)=>k/(count-1));
   const compression=t=>(1-Math.cos(2*Math.PI*t))/2;
   const project=t=>{
     const c=compression(t),u=c*(snap.length-1),j=Math.min(snap.length-2,Math.floor(u)),a=u-j;
     const blend=snap[j].map((p,i)=>p.map((x,d)=>x+(snap[j+1][i][d]-x)*a));
-    const center=[0,1].map(d=>blend.reduce((s,p)=>s+p[d],0)/n);
-    const yaw=2*Math.PI*t+.3,tilt=.24+.18*Math.sin(2*Math.PI*t),scale=.76*(1-.45*c);
+    const center=[0,1,2].map(d=>blend.reduce((s,p)=>s+p[d],0)/n);
+    const yaw=2*Math.PI*t+.3,tilt=.24+.18*Math.sin(2*Math.PI*t),scale=.79*(1-.40*c);
     return blend.map((p,i)=>{
-      const x=(p[0]-center[0])*scale,y=(p[1]-center[1])*scale,z=depths[i]*scale;
+      const x=(p[0]-center[0])*scale,y=(p[1]-center[1])*scale,z=(p[2]-center[2])*scale;
       const rx=x*Math.cos(yaw)+z*Math.sin(yaw),rz=-x*Math.sin(yaw)+z*Math.cos(yaw);
       const ry=y*Math.cos(tilt)-rz*Math.sin(tilt),depth=y*Math.sin(tilt)+rz*Math.cos(tilt);
-      const perspective=520/(520-depth);
+      const perspective=420/(420-depth);
       return [956+rx*perspective,148+8*Math.sin(2*Math.PI*t)+ry*perspective,perspective];
     });
   };
@@ -88,19 +99,21 @@ function generate(base) {
   const tracks=[...svg.matchAll(/<animate attributeName="([^"]+)" values="([^"]+)" keyTimes="([^"]+)"/g)];
   if(tracks.some(m=>m[2].split(";").length!==count||m[2].split(";")[0]!==m[2].split(";").at(-1)||m[3].split(";").length!==count))throw Error("Invalid tracks");
   if(!snap.every(a=>a.every(b=>b.every(Number.isFinite))))throw Error("Nonfinite coordinate");
-  const spread=a=>a.reduce((s,p,i)=>s+Math.hypot(p[0]-centers[labels[i]][0],p[1]-centers[labels[i]][1]),0)/n;
+  const spread=a=>a.reduce((s,p,i)=>s+Math.hypot(...p.map((x,d)=>x-centers[labels[i]][d])),0)/n;
   if(spread(snap.at(-1))>=spread(snap[0]))throw Error("Layout failed condensation gate");
   const extent=frame=>Math.max(...frame.map(p=>Math.hypot(p[0]-956,p[1]-148)));
   if(!frames.every(frame=>frame.every(p=>p.every(Number.isFinite)&&p[0]>730&&p[0]<1182&&p[1]>16&&p[1]<280)))throw Error("Projected geometry exceeds panel");
   if(extent(final)>=extent(frames[0]))throw Error("Projection failed contraction");
-  const metrics={depth_cues:{node_opacity:true,edge_opacity:true,edge_width:true,hub_illumination:true,orbital_reference:true},projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:10,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
+  const radialRms=frame=>{const center=[0,1,2].map(d=>frame.reduce((s,p)=>s+p[d],0)/n);return Math.sqrt(frame.reduce((s,p)=>s+p.reduce((q,x,d)=>q+(x-center[d])**2,0),0)/n);};
+  if(radialRms(snap.at(-1))>=radialRms(snap[0]))throw Error("Volumetric radius did not contract");
+  const metrics={layout_dimensions:3,initial_distribution:"jittered Fibonacci sphere",model_rms_radius_initial:+radialRms(snap[0]).toFixed(3),model_rms_radius_final:+radialRms(snap.at(-1)).toFixed(3),depth_cues:{node_opacity:true,edge_opacity:true,edge_width:true,hub_illumination:true,orbital_reference:true},projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:repulsion,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
   return {svg,metrics};
 }
 
 function renderThemes(svg) {
   // One computed graph; theme conversion must not modify animation geometry.
   const dark=svg.replace('<style>.still', '<rect x="724" y="12" width="464" height="272" rx="12" fill="#0C202E" fill-opacity=".38" stroke="#42616E" stroke-opacity=".60"/>\n<style>.still')
-    .replace("Academic navy banner with a synthetic weighted graph showing community detection and connectivity-preserving edge reduction, showing the author's name and research fields.", "Research profile banner with a synthetic weighted graph condensing into connected communities.")
+    .replace("Academic navy banner with a synthetic weighted graph showing community detection and connectivity-preserving edge reduction, showing the author's name and research fields.", "Research profile banner with a rotating volumetric synthetic graph contracting into connected communities and expanding again.")
     .replace('width="1200" height="296" viewBox="0 0 1200 296"', 'width="1200" height="296" viewBox="0 0 1200 296" preserveAspectRatio="xMidYMid meet"')
     .replaceAll('stroke-width="1.15" opacity="0.68"', 'stroke-width="1.15" opacity="0.88"');
   const palette={
