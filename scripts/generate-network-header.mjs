@@ -1,0 +1,57 @@
+// Rebuild: node scripts/generate-network-header.mjs
+import {readFileSync,writeFileSync} from "node:fs";
+function generate(base) {
+  // Deterministic weighted test fixture; membership is not passed to clustering.
+  let seed=71;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const n=39, E=[], seen=new Set();
+  function add(i,j,w){if(i===j)return;const a=Math.min(i,j),b=Math.max(i,j),key=a+":"+b;if(seen.has(key))return;seen.add(key);E.push({a,b,w});}
+  for(let c=0;c<3;c++){for(let j=1;j<13;j++)add(13*c,13*c+j,8+Math.floor(rand()*3));for(let j=1;j<=12;j++)add(13*c+j,13*c+(j%12)+1,3+Math.floor(rand()*3));}
+  add(0,13,2);add(13,26,2);add(0,26,2);
+  while(E.length<110){let i=Math.floor(rand()*n),j=Math.floor(rand()*n);add(i,j,Math.floor(i/13)===Math.floor(j/13)?2:1);}
+  const total=E.reduce((s,e)=>s+e.w,0),deg=Array(n).fill(0);for(const e of E){deg[e.a]+=e.w;deg[e.b]+=e.w;}
+  // Greedy agglomeration maximizing weighted modularity gain.
+  let groups=Array.from({length:n},(_,i)=>[i]),merges=0;
+  while(true){let best=1e-12,pair=null;const membership=Array(n);groups.forEach((g,k)=>g.forEach(i=>membership[i]=k));const d=groups.map(g=>g.reduce((s,i)=>s+deg[i],0));const between=groups.map(()=>Array(groups.length).fill(0));for(const e of E){let a=membership[e.a],b=membership[e.b];if(a!==b){between[a][b]+=e.w;between[b][a]+=e.w;}}
+    for(let a=0;a<groups.length;a++)for(let b=a+1;b<groups.length;b++){let gain=between[a][b]/total-d[a]*d[b]/(2*total*total);if(gain>best){best=gain;pair=[a,b];}}
+    if(!pair)break;const [a,b]=pair;groups[a]=groups[a].concat(groups[b]);groups.splice(b,1);merges++;
+  }
+  groups.sort((a,b)=>Math.min(...a)-Math.min(...b));const labels=Array(n);groups.forEach((g,k)=>g.forEach(i=>labels[i]=k));const q=groups.reduce((s,g,k)=>s+E.filter(e=>labels[e.a]===k&&labels[e.b]===k).reduce((t,e)=>t+e.w,0)/total-(g.reduce((t,i)=>t+deg[i],0)/(2*total))**2,0);
+  // Maximum-weight spanning tree; preserves every vertex and connectivity.
+  const parent=Array.from({length:n},(_,i)=>i);function root(i){while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;}
+  const kept=[],removed=[];for(const e of [...E].sort((a,b)=>b.w-a.w||a.a-b.a||a.b-b.b)){let a=root(e.a),b=root(e.b);if(a===b)removed.push(e);else{parent[a]=b;kept.push(e);}}
+  if(kept.length!==n-1||new Set(parent.map((_,i)=>root(i))).size!==1)throw Error("Disconnected fixture");
+  // Damped force-directed integration; capture actual iterates, not interpolated target geometry.
+  const centers=groups.map((_,k)=>{const a=-Math.PI/2+k*2*Math.PI/groups.length;return [958+125*Math.cos(a),146+70*Math.sin(a)];});
+  const p=Array.from({length:n},()=>[744+rand()*422,30+rand()*234]),v=p.map(()=>[0,0]),snap=[p.map(a=>a.slice())],steps=[0,20,45,80,130,200];
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  for(let t=1;t<=200;t++){
+    const f=p.map(()=>[0,0]);const progress=Math.min(1,t/110);
+    for(let i=0;i<n;i++){const center=centers[labels[i]];for(let d=0;d<2;d++)f[i][d]+=(center[d]-p[i][d])*(.008+.025*progress);}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=p[i][0]-p[j][0],dy=p[i][1]-p[j][1],r=Math.max(4,Math.hypot(dx,dy)),force=210/(r*r);f[i][0]+=force*dx;f[i][1]+=force*dy;f[j][0]-=force*dx;f[j][1]-=force*dy;}
+    for(const e of kept){const dx=p[e.b][0]-p[e.a][0],dy=p[e.b][1]-p[e.a][1],r=Math.max(1,Math.hypot(dx,dy)),rest=labels[e.a]===labels[e.b]?37:125,force=.021*(r-rest)/r;f[e.a][0]+=force*dx;f[e.a][1]+=force*dy;f[e.b][0]-=force*dx;f[e.b][1]-=force*dy;}
+    for(let i=0;i<n;i++)for(let d=0;d<2;d++){v[i][d]=clamp(.78*v[i][d]+f[i][d],-12,12);p[i][d]=clamp(p[i][d]+v[i][d],d===0?740:22,d===0?1174:274);}
+    if(steps.includes(t))snap.push(p.map(a=>a.slice()));
+  }
+  const fmt=x=>x.toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"],frames=[snap[0],...snap,snap.at(-1),snap.at(-1),snap[0]],times="0;.07;.18;.29;.40;.49;.55;.82;.87;1";
+  const track=(attr,vals)=>`<animate attributeName="${attr}" values="${vals.join(";")}" keyTimes="${times}" dur="16s" repeatCount="indefinite"/>`;
+  const path=(es,pos)=>es.map(e=>`M${fmt(pos[e.a][0])} ${fmt(pos[e.a][1])}L${fmt(pos[e.b][0])} ${fmt(pos[e.b][1])}`).join(" ");
+  const partitions=groups.map((_,k)=>kept.filter(e=>labels[e.a]===k&&labels[e.b]===k));partitions.push(kept.filter(e=>labels[e.a]!==labels[e.b]));
+  let moving="",still="";const final=snap.at(-1);
+  function paths(es,color,opacity,fade){if(!es.length)return;let attrs=`fill="none" stroke="${color}" stroke-width="${fade?.65:1.15}" opacity="${fade?0:opacity}"`;moving+=`<path ${attrs} d="${path(es,final)}">${track("d",frames.map(a=>path(es,a)))}${fade?track("opacity",fade):""}</path>`;if(!fade)still+=`<path ${attrs} d="${path(es,final)}"/>`;}
+  partitions.forEach((es,k)=>paths(es,colors[k]||"#AEC8C3",.68,null));
+  const weak=removed.filter(e=>e.w<=1),strong=removed.filter(e=>e.w>1);paths(weak,"#9AB6C4",.29,[.29,.29,.22,.09,0,0,0,0,0,.29]);paths(strong,"#A4BEC7",.33,[.33,.33,.33,.27,.13,.04,0,0,0,.33]);
+  for(let i=0;i<n;i++){const radius=Math.min(5.5,2.1+deg[i]/45),attr=`r="${fmt(radius)}" fill="${colors[labels[i]%colors.length]}"`;moving+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}">${track("cx",frames.map(a=>fmt(a[i][0])))}${track("cy",frames.map(a=>fmt(a[i][1])))}</circle>`;still+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}"/>`;}
+  const block=`<style>.still{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}</style>\n<g class="still">${still}</g>\n<g class="motion">${moving}</g>`;
+  const svg=base.replace(/<g stroke="#8EB5AF"[\s\S]*?<\/g>/,block).replace("fine-line network motif","synthetic weighted graph showing community detection and connectivity-preserving edge reduction");
+  const tracks=[...svg.matchAll(/<animate attributeName="([^"]+)" values="([^"]+)" keyTimes="([^"]+)"/g)];
+  if(tracks.some(m=>m[2].split(";").length!==10||m[2].split(";")[0]!==m[2].split(";").at(-1)||m[3].split(";").length!==10))throw Error("Invalid tracks");
+  if(!snap.every(a=>a.every(b=>b.every(Number.isFinite))))throw Error("Nonfinite coordinate");
+  const spread=a=>a.reduce((s,p,i)=>s+Math.hypot(p[0]-centers[labels[i]][0],p[1]-centers[labels[i]][1]),0)/n;
+  const metrics={seed:71,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(final).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:16};
+  return {svg,metrics};
+}
+const base=readFileSync(new URL("../assets/scholarly-banner.svg",import.meta.url),"utf8");
+const {svg,metrics}=generate(base);
+writeFileSync(new URL("../assets/scholarly-banner-motion.svg",import.meta.url),svg+"\n");
+writeFileSync(new URL("../assets/network-motion-metrics.json",import.meta.url),JSON.stringify(metrics,null,2)+"\n");
+console.log(metrics);
