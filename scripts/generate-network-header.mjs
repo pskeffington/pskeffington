@@ -28,7 +28,7 @@ function generate(base) {
     return [r*h*Math.cos(angle),r*h*Math.sin(angle),r*z];
   }),v=p.map(()=>[0,0,0]),snap=[p.map(a=>a.slice())],steps=[0,10,20,35,55,80,120,160,200];
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  const repulsion=14;
+  const repulsion=6;
   for(let t=1;t<=200;t++){
     const f=p.map(()=>[0,0,0]),progress=Math.min(1,t/110);
     for(let i=0;i<n;i++){const center=centers[labels[i]];for(let d=0;d<3;d++)f[i][d]+=(center[d]-p[i][d])*(.008+.025*progress);}
@@ -53,7 +53,7 @@ function generate(base) {
     const c=compression(t),u=c*(snap.length-1),j=Math.min(snap.length-2,Math.floor(u)),a=u-j;
     const blend=snap[j].map((p,i)=>p.map((x,d)=>x+(snap[j+1][i][d]-x)*a));
     const center=[0,1,2].map(d=>blend.reduce((s,p)=>s+p[d],0)/n);
-    const yaw=2*Math.PI*t+.3,tilt=.24+.18*Math.sin(2*Math.PI*t),scale=.79*(1-.40*c);
+    const yaw=2*Math.PI*t+.3,tilt=.24+.18*Math.sin(2*Math.PI*t),scale=.79*(1-.50*c);
     return blend.map((p,i)=>{
       const x=(p[0]-center[0])*scale,y=(p[1]-center[1])*scale,z=(p[2]-center[2])*scale;
       const rx=x*Math.cos(yaw)+z*Math.sin(yaw),rz=-x*Math.sin(yaw)+z*Math.cos(yaw);
@@ -103,10 +103,10 @@ function generate(base) {
   if(spread(snap.at(-1))>=spread(snap[0]))throw Error("Layout failed condensation gate");
   const extent=frame=>Math.max(...frame.map(p=>Math.hypot(p[0]-956,p[1]-148)));
   if(!frames.every(frame=>frame.every(p=>p.every(Number.isFinite)&&p[0]>730&&p[0]<1182&&p[1]>16&&p[1]<280)))throw Error("Projected geometry exceeds panel");
-  if(extent(final)>=extent(frames[0]))throw Error("Projection failed contraction");
+  if(extent(final)>.5*extent(frames[0]))throw Error("Projection failed 50% contraction gate");
   const radialRms=frame=>{const center=[0,1,2].map(d=>frame.reduce((s,p)=>s+p[d],0)/n);return Math.sqrt(frame.reduce((s,p)=>s+p.reduce((q,x,d)=>q+(x-center[d])**2,0),0)/n);};
   if(radialRms(snap.at(-1))>=radialRms(snap[0]))throw Error("Volumetric radius did not contract");
-  const metrics={layout_dimensions:3,initial_distribution:"jittered Fibonacci sphere",model_rms_radius_initial:+radialRms(snap[0]).toFixed(3),model_rms_radius_final:+radialRms(snap.at(-1)).toFixed(3),depth_cues:{node_opacity:true,edge_opacity:true,edge_width:true,hub_illumination:true,orbital_reference:true},projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:repulsion,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
+  const metrics={layout_dimensions:3,projection_contraction_fraction:+(1-extent(final)/extent(frames[0])).toFixed(6),initial_distribution:"jittered Fibonacci sphere",model_rms_radius_initial:+radialRms(snap[0]).toFixed(3),model_rms_radius_final:+radialRms(snap.at(-1)).toFixed(3),depth_cues:{node_opacity:true,edge_opacity:true,edge_width:true,hub_illumination:true,orbital_reference:true},projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:repulsion,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
   return {svg,metrics};
 }
 
