@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="assets/scholarly-banner-motion.svg" alt="Paul A. Skeffington — research engineering and biomedical data science, with an illustrative animated network" width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/scholarly-banner-motion-light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/scholarly-banner-motion.svg" />
+  <img src="assets/scholarly-banner-motion.svg" alt="Paul A. Skeffington — research engineering and biomedical data science, with a synthetic network condensing into communities" width="100%" />
+</picture>
 
 <p><strong>Paul A. Skeffington, MS, MPH</strong></p>
 <p><em>Biomedical data science · Applied mathematics · Public-health research · Scientific software</em></p>
