@@ -34,7 +34,7 @@ function generate(base) {
   }
   // 3D perspective projection of the computed 2D layout plus synthetic depth.
   // Cosine contraction and a full rotation yield an exactly closed periodic loop.
-  const fmt=x=>x.toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"];
+  const fmt=x=> (Math.abs(x)<.005?0:x).toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"];
   const count=49, cycle=18, depths=Array.from({length:n},(_,i)=>65*Math.sin(i*2.3999632297));
   const phases=Array.from({length:count},(_,k)=>k/(count-1));
   const compression=t=>(1-Math.cos(2*Math.PI*t))/2;
@@ -56,12 +56,33 @@ function generate(base) {
   const track=(attr,vals)=>`<animate attributeName="${attr}" values="${vals.join(";")}" keyTimes="${times}" dur="${cycle}s" repeatCount="indefinite"/>`;
   const fade=(power,opacity)=>phases.map(t=>fmt(opacity*Math.pow(1-compression(t),power)));
   const path=(es,pos)=>es.map(e=>`M${fmt(pos[e.a][0])} ${fmt(pos[e.a][1])}L${fmt(pos[e.b][0])} ${fmt(pos[e.b][1])}`).join(" ");
-  const partitions=groups.map((_,k)=>kept.filter(e=>labels[e.a]===k&&labels[e.b]===k));partitions.push(kept.filter(e=>labels[e.a]!==labels[e.b]));
   let moving="",still="";const final=frames[(count-1)/2];
-  function paths(es,color,opacity,fade){if(!es.length)return;let attrs=`fill="none" stroke="${color}" stroke-width="${fade?.65:1.15}" opacity="${fade?0:opacity}"`;moving+=`<path ${attrs} d="${path(es,final)}">${track("d",frames.map(a=>path(es,a)))}${fade?track("opacity",fade):""}</path>`;if(!fade)still+=`<path ${attrs} d="${path(es,final)}"/>`;}
-  partitions.forEach((es,k)=>paths(es,colors[k]||"#AEC8C3",.68,null));
-  const weak=removed.filter(e=>e.w<=1),strong=removed.filter(e=>e.w>1);paths(weak,"#9AB6C4",.29,fade(3,.29));paths(strong,"#A4BEC7",.33,fade(1.5,.33));
-  for(let i=0;i<n;i++){const radius=Math.min(5.5,2.1+deg[i]/45),attr=`r="${fmt(radius*final[i][2])}" fill="${colors[labels[i]%colors.length]}"`;moving+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}">${track("cx",frames.map(a=>fmt(a[i][0])))}${track("cy",frames.map(a=>fmt(a[i][1])))}${track("r",frames.map(a=>fmt(radius*a[i][2])))}</circle>`;still+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}"/>`;}
+  // Depth cues share the same perspective samples as the geometry.
+  const depthOpacity=s=>clamp(.76+(s-1)*1.35,.43,1);
+  const edgeDepth=(frame,e)=>(frame[e.a][2]+frame[e.b][2])/2;
+  const sample=fn=>frames.map((frame,k)=>fmt(fn(frame,phases[k])));
+  const periodic=fn=>sample((_,t)=>fn(t));
+  // Subdued orbital reference and illumination, without raster images or filters.
+  moving+=`<ellipse cx="956" cy="199" rx="83" ry="22" fill="none" stroke="#82D6D6" stroke-width=".75" stroke-dasharray="3 6" opacity=".10">${track("rx",periodic(t=>149-66*compression(t)))}${track("ry",periodic(t=>43-21*compression(t)))}${track("cy",periodic(t=>224-25*compression(t)+4*Math.sin(2*Math.PI*t)))}${track("opacity",periodic(t=>.15-.05*compression(t)))}${track("stroke-dashoffset",periodic(t=>9*Math.sin(2*Math.PI*t)))}</ellipse>`;
+  moving+=`<ellipse cx="956" cy="148" rx="95" ry="66" fill="#82D6D6" opacity=".025">${track("rx",periodic(t=>150-55*compression(t)))}${track("ry",periodic(t=>92-26*compression(t)))}${track("opacity",periodic(t=>.015+.025*compression(t)))}</ellipse>`;
+  function paths(es,color,fade){if(!es.length)return;moving+=`<path fill="none" stroke="${color}" stroke-width=".65" opacity="0" d="${path(es,final)}">${track("d",frames.map(a=>path(es,a)))}${track("opacity",fade)}</path>`;}
+  paths(removed.filter(e=>e.w<=1),"#9AB6C4",fade(3,.29));paths(removed.filter(e=>e.w>1),"#A4BEC7",fade(1.5,.33));
+  for(const e of kept){
+    const color=labels[e.a]===labels[e.b]?colors[labels[e.a]%colors.length]:"#A8B9E0";
+    const width=s=>clamp(1.05*s,.65,1.75);
+    const attr=`fill="none" stroke="${color}" stroke-linecap="round" stroke-width="${fmt(width(edgeDepth(final,e)))}" opacity="${fmt(depthOpacity(edgeDepth(final,e)))}" d="${path([e],final)}"`;
+    moving+=`<path ${attr}>${track("d",frames.map(a=>path([e],a)))}${track("stroke-width",sample(a=>width(edgeDepth(a,e))))}${track("opacity",sample(a=>depthOpacity(edgeDepth(a,e))))}</path>`;
+    still+=`<path ${attr}/>`;
+  }
+  for(let i=0;i<n;i++){
+    const radius=Math.min(5.5,2.1+deg[i]/45),r=(a,t)=>radius*a[i][2]*(1-.23*compression(t));
+    const color=colors[labels[i]%colors.length],cx=fmt(final[i][0]),cy=fmt(final[i][1]);
+    const nodeTracks=track("cx",sample(a=>a[i][0]))+track("cy",sample(a=>a[i][1]));
+    const attr=`r="${fmt(r(final,.5))}" fill="${color}" opacity="${fmt(depthOpacity(final[i][2]))}"`;
+    if(deg[i]>=50) moving+=`<circle cx="${cx}" cy="${cy}" r="${fmt(2.1*r(final,.5))}" fill="${color}" opacity=".12">${nodeTracks}${track("r",sample((a,t)=>2.1*r(a,t)))}${track("opacity",sample(a=>.16*depthOpacity(a[i][2])))}</circle>`;
+    moving+=`<circle ${attr} cx="${cx}" cy="${cy}">${nodeTracks}${track("r",sample(r))}${track("opacity",sample(a=>depthOpacity(a[i][2])))}</circle>`;
+    still+=`<circle ${attr} cx="${cx}" cy="${cy}"/>`;
+  }
   const block=`<style>.still{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}</style>\n<g class="still">${still}</g>\n<g class="motion">${moving}</g>`;
   const svg=base.replace(/<g stroke="#8EB5AF"[\s\S]*?<\/g>/,block).replace("fine-line network motif","synthetic weighted graph showing community detection and connectivity-preserving edge reduction");
   const tracks=[...svg.matchAll(/<animate attributeName="([^"]+)" values="([^"]+)" keyTimes="([^"]+)"/g)];
@@ -72,7 +93,7 @@ function generate(base) {
   const extent=frame=>Math.max(...frame.map(p=>Math.hypot(p[0]-956,p[1]-148)));
   if(!frames.every(frame=>frame.every(p=>p.every(Number.isFinite)&&p[0]>730&&p[0]<1182&&p[1]>16&&p[1]<280)))throw Error("Projected geometry exceeds panel");
   if(extent(final)>=extent(frames[0]))throw Error("Projection failed contraction");
-  const metrics={projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:10,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
+  const metrics={depth_cues:{node_opacity:true,edge_opacity:true,edge_width:true,hub_illumination:true,orbital_reference:true},projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:10,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
   return {svg,metrics};
 }
 
