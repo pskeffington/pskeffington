@@ -1,5 +1,6 @@
 {
   "seed": 71,
+  "repulsion_coefficient": 10,
   "nodes": 39,
   "initial_edges": 110,
   "retained_edges": 38,
@@ -21,7 +22,7 @@
     200
   ],
   "mean_distance_to_community_center_initial": 157.11,
-  "mean_distance_to_community_center_final": 189.658,
+  "mean_distance_to_community_center_final": 45.893,
   "connected": true,
   "animation_tracks": 86,
   "cycle_seconds": 16
