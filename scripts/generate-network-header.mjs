@@ -51,8 +51,42 @@ function generate(base) {
   const metrics={seed:71,repulsion_coefficient:10,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(final).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:16};
   return {svg,metrics};
 }
+
+function renderThemes(svg) {
+  // One computed graph; theme conversion must not modify animation geometry.
+  const dark=svg.replace('<style>.still', '<rect x="724" y="12" width="464" height="272" rx="12" fill="#0C202E" fill-opacity=".38" stroke="#42616E" stroke-opacity=".60"/>\n<style>.still')
+    .replace("Academic navy banner with a synthetic weighted graph showing community detection and connectivity-preserving edge reduction, showing the author's name and research fields.", "Research profile banner with a synthetic weighted graph condensing into connected communities.")
+    .replace('width="1200" height="296" viewBox="0 0 1200 296"', 'width="1200" height="296" viewBox="0 0 1200 296" preserveAspectRatio="xMidYMid meet"')
+    .replaceAll('stroke-width="1.15" opacity="0.68"', 'stroke-width="1.15" opacity="0.88"');
+  const palette={
+    "#10263A":"#F7FAFB","#172E3E":"#E5EEF0","#7F9AAB":"#66808D",
+    "#A7C5C0":"#376D66","#AEC8C3":"#315C59","#F4F7F5":"#142D3B",
+    "#76928E":"#557B76","#D2E0DE":"#294958","#A9BCBD":"#395965",
+    "#82D6D6":"#006E77","#E6BC78":"#8B5409","#8CC7AF":"#267253",
+    "#A8B9E0":"#465B93","#9AB6C4":"#657985","#A4BEC7":"#596F7C",
+    "#0C202E":"#FFFFFF","#42616E":"#A1B5BC"
+  };
+  const light=dark.replace(/#[0-9A-Fa-f]{6}/g, hex=>palette[hex]||hex);
+  const tracks=s=>[...s.matchAll(/<animate\b[^>]*\/>/g)].map(m=>m[0]);
+  if(JSON.stringify(tracks(dark))!==JSON.stringify(tracks(light)))throw Error("Theme altered animation tracks");
+  function luminance(hex){const c=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+  function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+  const report={};
+  for(const [name,doc] of [["dark",dark],["light",light]]){
+    const backgrounds=[...doc.matchAll(/<stop(?: offset="[^"]+")? stop-color="([^"]+)"/g)].map(m=>m[1]);
+    const foregrounds=[...doc.matchAll(/<text\b[^>]* fill="([^"]+)"/g)].map(m=>m[1]);
+    const minimum=Math.min(...foregrounds.flatMap(f=>backgrounds.map(b=>contrast(f,b))));
+    if(minimum<4.5)throw Error(name+" text contrast below 4.5");
+    report[name]={minimum_text_contrast_to_gradient_endpoints:+minimum.toFixed(3),animation_tracks:tracks(doc).length,viewBox:"0 0 1200 296"};
+  }
+  return {dark,light,report};
+}
+
 const base=readFileSync(new URL("../assets/scholarly-banner.svg",import.meta.url),"utf8");
 const {svg,metrics}=generate(base);
-writeFileSync(new URL("../assets/scholarly-banner-motion.svg",import.meta.url),svg+"\n");
+const {dark,light,report}=renderThemes(svg);
+writeFileSync(new URL("../assets/scholarly-banner-motion.svg",import.meta.url),dark+"\n");
+writeFileSync(new URL("../assets/scholarly-banner-motion-light.svg",import.meta.url),light+"\n");
+writeFileSync(new URL("../assets/network-theme-checks.json",import.meta.url),JSON.stringify(report,null,2)+"\n");
 writeFileSync(new URL("../assets/network-motion-metrics.json",import.meta.url),JSON.stringify(metrics,null,2)+"\n");
 console.log(metrics);
