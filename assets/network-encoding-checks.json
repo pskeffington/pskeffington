@@ -1,0 +1,11 @@
+{
+  "baseline_commit": "e52e24149d81810715a2f0290856f48d0ef1aae7",
+  "baseline_svg_bytes": 577486,
+  "optimized_svg_bytes": 373069,
+  "tracks": 294,
+  "samples_per_track": 73,
+  "numeric_keyframe_equivalence": true,
+  "uniform_timing_max_delta_seconds": 0.000009,
+  "cycle_seconds": 18,
+  "reduction_fraction": 0.353977
+}
