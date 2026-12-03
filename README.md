@@ -1,9 +1,11 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/scholarly-banner-motion-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/scholarly-banner-motion.svg" />
-  <img src="assets/scholarly-banner-motion.svg" alt="Paul A. Skeffington — research engineering and biomedical data science, with a synthetic network condensing into communities" width="100%" />
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="assets/scholarly-banner-static-light.svg" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/scholarly-banner-static.svg" />
+  <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: no-preference)" srcset="assets/scholarly-banner-motion-light.svg" />
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" srcset="assets/scholarly-banner-motion.svg" />
+  <img src="assets/scholarly-banner-static.svg" alt="Paul A. Skeffington — research engineering and biomedical data science, with a synthetic network condensing into communities" width="100%" />
 </picture>
 
 <p><strong>Paul A. Skeffington, MS, MPH</strong></p>
