@@ -1,4 +1,11 @@
 {
+  "interpolation": "monotone cubic Hermite",
+  "occlusion": "projected overlap attenuation; no dynamic z-buffer",
+  "minimum_node_visibility": 0.28,
+  "minimum_retained_edge_visibility": 0.384,
+  "attenuated_node_samples": 343,
+  "attenuated_edge_samples": 485,
+  "maximum_projected_node_step": 20.968,
   "layout_dimensions": 3,
   "projection_contraction_fraction": 0.594403,
   "initial_distribution": "jittered Fibonacci sphere",
@@ -12,7 +19,7 @@
     "orbital_reference": true
   },
   "projection": "perspective",
-  "projection_samples": 49,
+  "projection_samples": 73,
   "rotation_degrees": 360,
   "projection_initial_radius": 119.667,
   "projection_minimum_phase_radius": 48.537,
