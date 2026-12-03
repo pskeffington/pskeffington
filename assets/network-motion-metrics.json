@@ -1,4 +1,11 @@
 {
+  "depth_cues": {
+    "node_opacity": true,
+    "edge_opacity": true,
+    "edge_width": true,
+    "hub_illumination": true,
+    "orbital_reference": true
+  },
   "projection": "perspective",
   "projection_samples": 49,
   "rotation_degrees": 360,
@@ -29,6 +36,6 @@
   "mean_distance_to_community_center_initial": 157.11,
   "mean_distance_to_community_center_final": 45.893,
   "connected": true,
-  "animation_tracks": 125,
+  "animation_tracks": 294,
   "cycle_seconds": 18
 }
