@@ -1,0 +1,12 @@
+{
+  "dark": {
+    "minimum_text_contrast_to_gradient_endpoints": 7.092,
+    "animation_tracks": 86,
+    "viewBox": "0 0 1200 296"
+  },
+  "light": {
+    "minimum_text_contrast_to_gradient_endpoints": 6.351,
+    "animation_tracks": 86,
+    "viewBox": "0 0 1200 296"
+  }
+}
