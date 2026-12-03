@@ -45,7 +45,7 @@ function generate(base) {
   }
   // Perspective projection of the evolving volumetric graph.
   // Cosine contraction and a full rotation yield an exactly closed periodic loop.
-  const fmt=x=> (Math.abs(x)<.005?0:x).toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"];
+  const fmt=x=>String(Number((Math.abs(x)<.005?0:x).toFixed(2))),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"];
   const count=73, cycle=18;
   const phases=Array.from({length:count},(_,k)=>k/(count-1));
   const compression=t=>(1-Math.cos(2*Math.PI*t))/2;
@@ -71,10 +71,10 @@ function generate(base) {
     });
   };
   const frames=phases.map(project);frames[count-1]=frames[0].map(p=>p.slice());
-  const times=phases.map(x=>x.toFixed(6)).join(";");
-  const track=(attr,vals)=>`<animate attributeName="${attr}" values="${vals.join(";")}" keyTimes="${times}" dur="${cycle}s" repeatCount="indefinite"/>`;
+  // Uniform samples use SVG linear interpolation with implicit evenly spaced times.
+  const track=(attr,vals)=>`<animate attributeName="${attr}" values="${vals.join(";")}" calcMode="linear" dur="${cycle}s" repeatCount="indefinite"/>`;
   const fade=(power,opacity)=>phases.map(t=>fmt(opacity*Math.pow(1-compression(t),power)));
-  const path=(es,pos)=>es.map(e=>`M${fmt(pos[e.a][0])} ${fmt(pos[e.a][1])}L${fmt(pos[e.b][0])} ${fmt(pos[e.b][1])}`).join(" ");
+  const path=(es,pos)=>es.map(e=>`M${fmt(pos[e.a][0])} ${fmt(pos[e.a][1])}L${fmt(pos[e.b][0])} ${fmt(pos[e.b][1])}`).join("");
   let moving="",still="";const final=frames[(count-1)/2];
   // Depth cues share the same perspective samples as the geometry.
   const depthOpacity=s=>clamp(.76+(s-1)*1.35,.43,1);
@@ -123,8 +123,8 @@ function generate(base) {
   }
   const block=`<style>.still{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}</style>\n<g class="still">${still}</g>\n<g class="motion">${moving}</g>`;
   const svg=base.replace(/<g stroke="#8EB5AF"[\s\S]*?<\/g>/,block).replace("fine-line network motif","synthetic weighted graph showing community detection and connectivity-preserving edge reduction");
-  const tracks=[...svg.matchAll(/<animate attributeName="([^"]+)" values="([^"]+)" keyTimes="([^"]+)"/g)];
-  if(tracks.some(m=>m[2].split(";").length!==count||m[2].split(";")[0]!==m[2].split(";").at(-1)||m[3].split(";").length!==count))throw Error("Invalid tracks");
+  const tracks=[...svg.matchAll(/<animate attributeName="([^"]+)" values="([^"]+)" calcMode="linear"/g)];
+  if(tracks.some(m=>m[2].split(";").length!==count||m[2].split(";")[0]!==m[2].split(";").at(-1)))throw Error("Invalid tracks");
   if(!snap.every(a=>a.every(b=>b.every(Number.isFinite))))throw Error("Nonfinite coordinate");
   const spread=a=>a.reduce((s,p,i)=>s+Math.hypot(...p.map((x,d)=>x-centers[labels[i]][d])),0)/n;
   if(spread(snap.at(-1))>=spread(snap[0]))throw Error("Layout failed condensation gate");
