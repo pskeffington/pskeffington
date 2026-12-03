@@ -27,9 +27,9 @@ Principal areas of investigation include **computational oncology and longitudin
 ## Selected research and software
 
 <p align="center">
-  <a href="https://github.com/pskeffington/applied_network_science"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/applied-network-science-motion.svg" /><img src="assets/projects/applied-network-science.svg" width="256" alt="Applied Network Science: graph theory and aviation networks" /></picture></a>
-  <a href="https://github.com/pskeffington/pauls_notes"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/pauls-notes-motion.svg" /><img src="assets/projects/pauls-notes.svg" width="256" alt="Paul's Notes: computational oncology and biomedical statistics" /></picture></a>
-  <a href="https://github.com/pskeffington/arch_notebook"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/arch-notebook-motion.svg" /><img src="assets/projects/arch-notebook.svg" width="256" alt="Arch Notebook: network analysis and data provenance" /></picture></a>
+  <a href="https://github.com/pskeffington/applied_network_science"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="assets/projects/applied-network-science-light.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="assets/projects/applied-network-science.svg" /><source media="(prefers-color-scheme: light) and (prefers-reduced-motion: no-preference)" srcset="assets/projects/applied-network-science-motion-light.svg" /><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/applied-network-science-motion.svg" /><img src="assets/projects/applied-network-science.svg" width="256" alt="Applied Network Science: graph theory and aviation networks" /></picture></a>
+  <a href="https://github.com/pskeffington/pauls_notes"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="assets/projects/pauls-notes-light.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="assets/projects/pauls-notes.svg" /><source media="(prefers-color-scheme: light) and (prefers-reduced-motion: no-preference)" srcset="assets/projects/pauls-notes-motion-light.svg" /><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/pauls-notes-motion.svg" /><img src="assets/projects/pauls-notes.svg" width="256" alt="Paul's Notes: computational oncology and biomedical statistics" /></picture></a>
+  <a href="https://github.com/pskeffington/arch_notebook"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="assets/projects/arch-notebook-light.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="assets/projects/arch-notebook.svg" /><source media="(prefers-color-scheme: light) and (prefers-reduced-motion: no-preference)" srcset="assets/projects/arch-notebook-motion-light.svg" /><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/arch-notebook-motion.svg" /><img src="assets/projects/arch-notebook.svg" width="256" alt="Arch Notebook: network analysis and data provenance" /></picture></a>
 </p>
 
 **[Applied Network Science](https://github.com/pskeffington/applied_network_science)** — An open instructional book on graph theory, network statistics and optimization through aviation and aeronautical communications. Ten chapter drafts integrate mathematical definitions, worked problems and Python laboratories. [Read the book](https://github.com/pskeffington/applied_network_science/blob/main/book/outline.md) · [Laboratory verification](https://github.com/pskeffington/applied_network_science/blob/8877ba2b0440585f56768f5da8b092a07a71cef9/laboratories/flight_routes/BOOK-R06.md).
@@ -61,6 +61,14 @@ Principal areas of investigation include **computational oncology and longitudin
 | **[Computational Oncology: A Clinician–Scientist's Guide](https://github.com/pskeffington/pauls_notes/blob/main/oncology/README.md)** | Independent open textbook manuscript in development, not yet independently peer reviewed. |
 
 ## Research practice
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="assets/research-workflow-light.svg" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/research-workflow.svg" />
+  <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: no-preference)" srcset="assets/research-workflow-motion-light.svg" />
+  <source media="(prefers-reduced-motion: no-preference)" srcset="assets/research-workflow-motion.svg" />
+  <img src="assets/research-workflow.svg" alt="Reproducible research: question, study design, data provenance, analysis, validation, interpretation and refinement" width="100%" />
+</picture>
 
 **Research question → Study design → Data provenance → Analysis → Validation → Interpretation**
 
