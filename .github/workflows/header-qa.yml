@@ -1,7 +1,7 @@
 name: Animated header QA
 on:
   push:
-    branches: [main, design/animated-clustering, design/animated-project-cards, design/featured-network-science]
+    branches: [main, design/animated-clustering, design/animated-project-cards, design/featured-network-science, design/research-workflow-themes]
   workflow_dispatch:
 permissions:
   contents: read
