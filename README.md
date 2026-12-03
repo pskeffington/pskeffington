@@ -27,9 +27,9 @@ Principal areas of investigation include **computational oncology and longitudin
 ## Selected research and software
 
 <p align="center">
-  <a href="https://github.com/pskeffington/CART-TRACE"><img src="assets/projects/cart-trace.svg" width="256" alt="CART-TRACE: longitudinal clinical data methods" /></a>
-  <a href="https://github.com/pskeffington/pauls_notes"><img src="assets/projects/pauls-notes.svg" width="256" alt="Paul's Notes: computational oncology and biomedical statistics" /></a>
-  <a href="https://github.com/pskeffington/arch_notebook"><img src="assets/projects/arch-notebook.svg" width="256" alt="Arch Notebook: network analysis and data provenance" /></a>
+  <a href="https://github.com/pskeffington/CART-TRACE"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/cart-trace-motion.svg" /><img src="assets/projects/cart-trace.svg" width="256" alt="CART-TRACE: longitudinal clinical data methods" /></picture></a>
+  <a href="https://github.com/pskeffington/pauls_notes"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/pauls-notes-motion.svg" /><img src="assets/projects/pauls-notes.svg" width="256" alt="Paul's Notes: computational oncology and biomedical statistics" /></picture></a>
+  <a href="https://github.com/pskeffington/arch_notebook"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="assets/projects/arch-notebook-motion.svg" /><img src="assets/projects/arch-notebook.svg" width="256" alt="Arch Notebook: network analysis and data provenance" /></picture></a>
 </p>
 
 **[CART-TRACE](https://github.com/pskeffington/CART-TRACE)** — A research framework for reconstructing hospital level-of-care trajectories during the 30 days following CAR T-cell infusion. The method preserves temporal structure, source provenance, and uncertainty. [Research framework](https://github.com/pskeffington/CART-TRACE/blob/main/THESIS.md) · [Verification record](https://github.com/pskeffington/CART-TRACE#current-status).
