@@ -32,23 +32,47 @@ function generate(base) {
     for(let i=0;i<n;i++)for(let d=0;d<2;d++){v[i][d]=clamp(.78*v[i][d]+f[i][d],-12,12);p[i][d]=clamp(p[i][d]+v[i][d],d===0?740:22,d===0?1174:274);}
     if(steps.includes(t))snap.push(p.map(a=>a.slice()));
   }
-  const fmt=x=>x.toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"],frames=[snap[0],...snap,snap.at(-1),snap.at(-1),snap[0]],times="0;.07;.18;.29;.40;.49;.55;.82;.87;1";
-  const track=(attr,vals)=>`<animate attributeName="${attr}" values="${vals.join(";")}" keyTimes="${times}" dur="16s" repeatCount="indefinite"/>`;
+  // 3D perspective projection of the computed 2D layout plus synthetic depth.
+  // Cosine contraction and a full rotation yield an exactly closed periodic loop.
+  const fmt=x=>x.toFixed(2),colors=["#82D6D6","#E6BC78","#8CC7AF","#A8B9E0"];
+  const count=49, cycle=18, depths=Array.from({length:n},(_,i)=>65*Math.sin(i*2.3999632297));
+  const phases=Array.from({length:count},(_,k)=>k/(count-1));
+  const compression=t=>(1-Math.cos(2*Math.PI*t))/2;
+  const project=t=>{
+    const c=compression(t),u=c*(snap.length-1),j=Math.min(snap.length-2,Math.floor(u)),a=u-j;
+    const blend=snap[j].map((p,i)=>p.map((x,d)=>x+(snap[j+1][i][d]-x)*a));
+    const center=[0,1].map(d=>blend.reduce((s,p)=>s+p[d],0)/n);
+    const yaw=2*Math.PI*t+.3,tilt=.24+.18*Math.sin(2*Math.PI*t),scale=.76*(1-.45*c);
+    return blend.map((p,i)=>{
+      const x=(p[0]-center[0])*scale,y=(p[1]-center[1])*scale,z=depths[i]*scale;
+      const rx=x*Math.cos(yaw)+z*Math.sin(yaw),rz=-x*Math.sin(yaw)+z*Math.cos(yaw);
+      const ry=y*Math.cos(tilt)-rz*Math.sin(tilt),depth=y*Math.sin(tilt)+rz*Math.cos(tilt);
+      const perspective=520/(520-depth);
+      return [956+rx*perspective,148+8*Math.sin(2*Math.PI*t)+ry*perspective,perspective];
+    });
+  };
+  const frames=phases.map(project);frames[count-1]=frames[0].map(p=>p.slice());
+  const times=phases.map(x=>x.toFixed(6)).join(";");
+  const track=(attr,vals)=>`<animate attributeName="${attr}" values="${vals.join(";")}" keyTimes="${times}" dur="${cycle}s" repeatCount="indefinite"/>`;
+  const fade=(power,opacity)=>phases.map(t=>fmt(opacity*Math.pow(1-compression(t),power)));
   const path=(es,pos)=>es.map(e=>`M${fmt(pos[e.a][0])} ${fmt(pos[e.a][1])}L${fmt(pos[e.b][0])} ${fmt(pos[e.b][1])}`).join(" ");
   const partitions=groups.map((_,k)=>kept.filter(e=>labels[e.a]===k&&labels[e.b]===k));partitions.push(kept.filter(e=>labels[e.a]!==labels[e.b]));
-  let moving="",still="";const final=snap.at(-1);
+  let moving="",still="";const final=frames[(count-1)/2];
   function paths(es,color,opacity,fade){if(!es.length)return;let attrs=`fill="none" stroke="${color}" stroke-width="${fade?.65:1.15}" opacity="${fade?0:opacity}"`;moving+=`<path ${attrs} d="${path(es,final)}">${track("d",frames.map(a=>path(es,a)))}${fade?track("opacity",fade):""}</path>`;if(!fade)still+=`<path ${attrs} d="${path(es,final)}"/>`;}
   partitions.forEach((es,k)=>paths(es,colors[k]||"#AEC8C3",.68,null));
-  const weak=removed.filter(e=>e.w<=1),strong=removed.filter(e=>e.w>1);paths(weak,"#9AB6C4",.29,[.29,.29,.22,.09,0,0,0,0,0,.29]);paths(strong,"#A4BEC7",.33,[.33,.33,.33,.27,.13,.04,0,0,0,.33]);
-  for(let i=0;i<n;i++){const radius=Math.min(5.5,2.1+deg[i]/45),attr=`r="${fmt(radius)}" fill="${colors[labels[i]%colors.length]}"`;moving+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}">${track("cx",frames.map(a=>fmt(a[i][0])))}${track("cy",frames.map(a=>fmt(a[i][1])))}</circle>`;still+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}"/>`;}
+  const weak=removed.filter(e=>e.w<=1),strong=removed.filter(e=>e.w>1);paths(weak,"#9AB6C4",.29,fade(3,.29));paths(strong,"#A4BEC7",.33,fade(1.5,.33));
+  for(let i=0;i<n;i++){const radius=Math.min(5.5,2.1+deg[i]/45),attr=`r="${fmt(radius*final[i][2])}" fill="${colors[labels[i]%colors.length]}"`;moving+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}">${track("cx",frames.map(a=>fmt(a[i][0])))}${track("cy",frames.map(a=>fmt(a[i][1])))}${track("r",frames.map(a=>fmt(radius*a[i][2])))}</circle>`;still+=`<circle ${attr} cx="${fmt(final[i][0])}" cy="${fmt(final[i][1])}"/>`;}
   const block=`<style>.still{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}</style>\n<g class="still">${still}</g>\n<g class="motion">${moving}</g>`;
   const svg=base.replace(/<g stroke="#8EB5AF"[\s\S]*?<\/g>/,block).replace("fine-line network motif","synthetic weighted graph showing community detection and connectivity-preserving edge reduction");
   const tracks=[...svg.matchAll(/<animate attributeName="([^"]+)" values="([^"]+)" keyTimes="([^"]+)"/g)];
-  if(tracks.some(m=>m[2].split(";").length!==10||m[2].split(";")[0]!==m[2].split(";").at(-1)||m[3].split(";").length!==10))throw Error("Invalid tracks");
+  if(tracks.some(m=>m[2].split(";").length!==count||m[2].split(";")[0]!==m[2].split(";").at(-1)||m[3].split(";").length!==count))throw Error("Invalid tracks");
   if(!snap.every(a=>a.every(b=>b.every(Number.isFinite))))throw Error("Nonfinite coordinate");
   const spread=a=>a.reduce((s,p,i)=>s+Math.hypot(p[0]-centers[labels[i]][0],p[1]-centers[labels[i]][1]),0)/n;
-  if(spread(final)>=spread(snap[0]))throw Error("Layout failed condensation gate");
-  const metrics={seed:71,repulsion_coefficient:10,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(final).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:16};
+  if(spread(snap.at(-1))>=spread(snap[0]))throw Error("Layout failed condensation gate");
+  const extent=frame=>Math.max(...frame.map(p=>Math.hypot(p[0]-956,p[1]-148)));
+  if(!frames.every(frame=>frame.every(p=>p.every(Number.isFinite)&&p[0]>730&&p[0]<1182&&p[1]>16&&p[1]<280)))throw Error("Projected geometry exceeds panel");
+  if(extent(final)>=extent(frames[0]))throw Error("Projection failed contraction");
+  const metrics={projection:"perspective",projection_samples:count,rotation_degrees:360,projection_initial_radius:+extent(frames[0]).toFixed(3),projection_minimum_phase_radius:+extent(final).toFixed(3),seed:71,repulsion_coefficient:10,nodes:n,initial_edges:E.length,retained_edges:kept.length,removed_edges:removed.length,community_sizes:groups.map(g=>g.length),weighted_modularity:+q.toFixed(6),merges,layout_iterations:200,layout_snapshots:steps,mean_distance_to_community_center_initial:+spread(snap[0]).toFixed(3),mean_distance_to_community_center_final:+spread(snap.at(-1)).toFixed(3),connected:true,animation_tracks:tracks.length,cycle_seconds:cycle};
   return {svg,metrics};
 }
 
