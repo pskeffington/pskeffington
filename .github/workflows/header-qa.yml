@@ -2,6 +2,8 @@ name: Animated header QA
 on:
   push:
     branches: [main, design/animated-clustering, design/animated-project-cards, design/featured-network-science, design/research-workflow-themes]
+  pull_request:
+    paths: ['README.md', 'assets/**', 'scripts/**', '.github/workflows/header-qa.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +17,7 @@ jobs:
         run: |
           node scripts/generate-network-header.mjs
           node scripts/generate-project-cards.mjs
+          node scripts/generate-website-theme.mjs
           git diff --exit-code -- assets
       - name: Install browser test harness
         run: python -m pip install playwright==1.51.0

@@ -11,13 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 NAMES = ("projects/applied-network-science", "projects/pauls-notes", "projects/arch-notebook", "research-workflow")
 readme = (ROOT / "README.md").read_text()
 pictures = re.findall(r"<picture>[\s\S]*?</picture>", readme)
-cards = [p for p in pictures if "assets/projects/" in p or "assets/research-workflow" in p]
+cards = [p for p in pictures if "assets/website-theme/projects/" in p or "assets/website-theme/research-workflow" in p]
 assert len(cards) == len(NAMES)
 assets = {}
 for name in NAMES:
     for motion in ("", "-motion"):
         for theme in ("", "-light"):
-            path = f"assets/{name}{motion}{theme}.svg"
+            path = f"assets/website-theme/{name}{motion}{theme}.svg"
             data = (ROOT / path).read_bytes()
             root = ET.fromstring(data)
             tracks = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1].startswith("animate")]
@@ -46,7 +46,7 @@ with sync_playwright() as p:
                     image = page.locator("picture img").nth(i)
                     image.evaluate("(img) => img.decode()")
                     suffix = ("-motion" if reduced == "no-preference" else "") + ("-light" if theme == "light" else "")
-                    expected = f"/assets/{name}{suffix}.svg"
+                    expected = f"/assets/website-theme/{name}{suffix}.svg"
                     assert image.evaluate("(img) => img.currentSrc").endswith(expected), (name, theme, reduced)
                     bounds = image.bounding_box()
                     assert bounds["width"] <= width + 1 and bounds["height"] > 0
