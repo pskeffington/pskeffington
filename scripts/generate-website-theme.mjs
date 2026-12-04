@@ -10,10 +10,10 @@ const report=[];
 for (const asset of manifest.files) {
   const svg=readFileSync(new URL(asset,root),'utf8');
   const isLight=asset.endsWith('-light.svg'),palette=isLight?manifest.light:manifest.dark;
-  const result=svg.replace(/#[0-9A-Fa-f]{6}\\b/g,hex=>{if(!(hex in palette))throw Error('Unmapped color '+asset+' '+hex);return palette[hex];});
-  const strip=s=>s.replace(/#[0-9A-Fa-f]{6}\\b/g,'#COLOR');
+  const result=svg.replace(/#[0-9A-Fa-f]{6}\b/g,hex=>{if(!(hex in palette))throw Error('Unmapped color '+asset+' '+hex);return palette[hex];});
+  const strip=s=>s.replace(/#[0-9A-Fa-f]{6}\b/g,'#COLOR');
   if(strip(svg)!==strip(result))throw Error('Geometry changed: '+asset);
-  const textColors=[...result.matchAll(/<text\\b[^>]*fill="(#[A-Fa-f0-9]{6})"/g)].map(m=>m[1]);
+  const textColors=[...result.matchAll(/<text\b[^>]*fill="(#[A-Fa-f0-9]{6})"/g)].map(m=>m[1]);
   const backgrounds=asset.startsWith('scholarly')?(isLight?['#F0F5F0','#E3EEE5']:['#070D10','#0A1415']):(isLight?['#F0F5F0']:['#0D191B']);
   const min=Math.min(...textColors.flatMap(f=>backgrounds.map(b=>contrast(f,b))));
   if(!Number.isFinite(min)||min<4.5)throw Error('Text contrast failed: '+asset);
@@ -22,5 +22,5 @@ for (const asset of manifest.files) {
   writeFileSync(dest,result);
   report.push({asset,minimumTextContrast:+min.toFixed(3),geometryIdentical:true});
 }
-writeFileSync(new URL('website-theme-checks.json',root),JSON.stringify(report,null,2)+'\\n');
+writeFileSync(new URL('website-theme-checks.json',root),JSON.stringify(report,null,2)+'\n');
 console.log('Verified '+report.length+' profile artwork variants; original geometry preserved.');
