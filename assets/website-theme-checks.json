@@ -48,5 +48,55 @@
     "asset": "projects/pauls-notes-light.svg",
     "minimumTextContrast": 6.357,
     "geometryIdentical": true
+  },
+  {
+    "asset": "projects/pauls-notes-motion.svg",
+    "minimumTextContrast": 8.115,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/pauls-notes-motion-light.svg",
+    "minimumTextContrast": 6.357,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/arch-notebook.svg",
+    "minimumTextContrast": 8.115,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/arch-notebook-light.svg",
+    "minimumTextContrast": 6.722,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/arch-notebook-motion.svg",
+    "minimumTextContrast": 8.115,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/arch-notebook-motion-light.svg",
+    "minimumTextContrast": 6.722,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "research-workflow.svg",
+    "minimumTextContrast": 9.29,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "research-workflow-light.svg",
+    "minimumTextContrast": 6.722,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "research-workflow-motion.svg",
+    "minimumTextContrast": 9.29,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "research-workflow-motion-light.svg",
+    "minimumTextContrast": 6.722,
+    "geometryIdentical": true
   }
 ]
