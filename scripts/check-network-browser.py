@@ -9,7 +9,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "assets"
+ASSETS = ROOT / "assets" / "website-theme"
 NAMES = {"dark": "scholarly-banner-motion.svg", "light": "scholarly-banner-motion-light.svg"}
 STATIC = {"dark": "scholarly-banner-static.svg", "light": "scholarly-banner-static-light.svg"}
 NS = {"svg": "http://www.w3.org/2000/svg"}
