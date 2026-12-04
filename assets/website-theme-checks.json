@@ -1,0 +1,52 @@
+[
+  {
+    "asset": "scholarly-banner-static.svg",
+    "minimumTextContrast": 9.688,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "scholarly-banner-static-light.svg",
+    "minimumTextContrast": 6.14,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "scholarly-banner-motion.svg",
+    "minimumTextContrast": 9.688,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "scholarly-banner-motion-light.svg",
+    "minimumTextContrast": 6.14,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/applied-network-science.svg",
+    "minimumTextContrast": 9.29,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/applied-network-science-light.svg",
+    "minimumTextContrast": 6.722,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/applied-network-science-motion.svg",
+    "minimumTextContrast": 9.29,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/applied-network-science-motion-light.svg",
+    "minimumTextContrast": 6.722,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/pauls-notes.svg",
+    "minimumTextContrast": 8.115,
+    "geometryIdentical": true
+  },
+  {
+    "asset": "projects/pauls-notes-light.svg",
+    "minimumTextContrast": 6.357,
+    "geometryIdentical": true
+  }
+]
